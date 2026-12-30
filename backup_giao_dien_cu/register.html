@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Đăng ký - BankSecure Sandbox</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    
+    body {
+      font-family: 'Rajdhani', sans-serif;
+      min-height: 100vh;
+      background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow-x: hidden;
+      padding: 30px 15px;
+    }
+    
+    /* Background */
+    .bg-animation {
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      pointer-events: none;
+      z-index: 0;
+    }
+    
+    .bg-animation::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: 
+        radial-gradient(circle at 20% 80%, rgba(102, 126, 234, 0.15) 0%, transparent 50%),
+        radial-gradient(circle at 80% 20%, rgba(118, 75, 162, 0.15) 0%, transparent 50%);
+    }
+    
+    .cyber-grid {
+      position: absolute;
+      width: 100%; height: 100%;
+      background-image: 
+        linear-gradient(rgba(102, 126, 234, 0.03) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(102, 126, 234, 0.03) 1px, transparent 1px);
+      background-size: 50px 50px;
+    }
+    
+    /* Register Card */
+    .register-wrapper {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      max-width: 500px;
+    }
+    
+    .register-card {
+      background: rgba(26, 26, 46, 0.95);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(102, 126, 234, 0.3);
+      border-radius: 24px;
+      padding: 40px;
+      box-shadow: 0 25px 50px rgba(0, 0, 0, 0.5);
+    }
+    
+    /* Logo */
+    .register-logo {
+      text-align: center;
+      margin-bottom: 30px;
+    }
+    
+    .logo-icon {
+      width: 80px;
+      height: 80px;
+      background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%);
+      border-radius: 20px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 2.2rem;
+      color: #fff;
+      margin-bottom: 15px;
+      box-shadow: 0 15px 35px rgba(0, 255, 136, 0.3);
+    }
+    
+    .register-logo h2 {
+      font-family: 'Orbitron', sans-serif;
+      color: #fff;
+      font-size: 1.6rem;
+      margin: 0;
+    }
+    
+    .register-logo p {
+      color: rgba(255, 255, 255, 0.5);
+      margin-top: 5px;
+    }
+    
+    /* Form */
+    .form-group {
+      margin-bottom: 20px;
+    }
+    
+    .form-label {
+      color: rgba(255, 255, 255, 0.8);
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 8px;
+      display: block;
+    }
+    
+    .form-label .required {
+      color: #ff416c;
+    }
+    
+    .input-cyber {
+      position: relative;
+    }
+    
+    .input-cyber .input-icon {
+      position: absolute;
+      left: 15px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #667eea;
+      font-size: 1rem;
+      z-index: 2;
+    }
+    
+    .input-cyber input,
+    .input-cyber select {
+      width: 100%;
+      padding: 14px 14px 14px 45px;
+      background: rgba(255, 255, 255, 0.05);
+      border: 2px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      color: #fff;
+      font-size: 1rem;
+      transition: all 0.3s ease;
+    }
+    
+    .input-cyber select option {
+      background: #1a1a2e;
+      color: #fff;
+    }
+    
+    .input-cyber input::placeholder {
+      color: rgba(255, 255, 255, 0.3);
+    }
+    
+    .input-cyber input:focus,
+    .input-cyber select:focus {
+      outline: none;
+      border-color: #667eea;
+      background: rgba(102, 126, 234, 0.1);
+      box-shadow: 0 0 20px rgba(102, 126, 234, 0.2);
+    }
+    
+    .input-hint {
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 0.8rem;
+      margin-top: 6px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+    
+    .input-hint.highlight {
+      color: #00ff88;
+    }
+    
+    /* Row for 2 columns */
+    .form-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 15px;
+    }
+    
+    @media (max-width: 500px) {
+      .form-row {
+        grid-template-columns: 1fr;
+      }
+    }
+    
+    /* Buttons */
+    .btn-cyber-primary {
+      width: 100%;
+      padding: 15px;
+      background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%);
+      border: none;
+      border-radius: 12px;
+      color: #000;
+      font-size: 1.1rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 15px;
+    }
+    
+    .btn-cyber-primary:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 15px 30px rgba(0, 255, 136, 0.4);
+    }
+    
+    .btn-cyber-secondary {
+      width: 100%;
+      padding: 13px;
+      background: transparent;
+      border: 2px solid rgba(102, 126, 234, 0.5);
+      border-radius: 12px;
+      color: #667eea;
+      font-size: 1rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s ease;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      text-decoration: none;
+    }
+    
+    .btn-cyber-secondary:hover {
+      background: rgba(102, 126, 234, 0.1);
+      border-color: #667eea;
+      color: #667eea;
+    }
+    
+    /* Security Badge */
+    .security-badge {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-top: 25px;
+      color: rgba(255, 255, 255, 0.4);
+      font-size: 0.8rem;
+    }
+    
+    .security-badge i {
+      color: #00ff88;
+    }
+    
+    /* Error Message */
+    .error-message {
+      background: rgba(255, 65, 108, 0.1);
+      border: 1px solid rgba(255, 65, 108, 0.3);
+      border-radius: 10px;
+      padding: 12px 15px;
+      color: #ff416c;
+      font-size: 0.9rem;
+      margin-bottom: 20px;
+      display: none;
+      align-items: center;
+      gap: 10px;
+    }
+    
+    .error-message.show {
+      display: flex;
+    }
+  </style>
+</head>
+<body>
+  <div class="bg-animation">
+    <div class="cyber-grid"></div>
+  </div>
+
+  <div class="register-wrapper">
+    <div class="register-card">
+      <div class="register-logo">
+        <div class="logo-icon">
+          <i class="fas fa-user-plus"></i>
+        </div>
+        <h2>BankSecure</h2>
+        <p>Tạo tài khoản mới</p>
+      </div>
+      
+      <div class="error-message" id="error-message">
+        <i class="fas fa-exclamation-circle"></i>
+        <span id="error-text"></span>
+      </div>
+      
+      <form id="registerForm">
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-user me-2"></i>Tên đăng nhập <span class="required">*</span>
+          </label>
+          <div class="input-cyber">
+            <i class="fas fa-user input-icon"></i>
+            <input type="text" id="username" name="username" placeholder="Nhập username" required minlength="4">
+          </div>
+          <div class="input-hint">Ít nhất 4 ký tự, không có khoảng trắng</div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-envelope me-2"></i>Email <span class="required">*</span>
+          </label>
+          <div class="input-cyber">
+            <i class="fas fa-envelope input-icon"></i>
+            <input type="email" id="email" name="email" placeholder="email@example.com" required>
+          </div>
+          <div class="input-hint highlight">
+            <i class="fas fa-paper-plane"></i>
+            Báo cáo phân tích sẽ được gửi về email này
+          </div>
+        </div>
+        
+        <div class="form-row">
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-lock me-2"></i>Mật khẩu <span class="required">*</span>
+            </label>
+            <div class="input-cyber">
+              <i class="fas fa-lock input-icon"></i>
+              <input type="password" id="password" name="password" placeholder="••••••••" required minlength="6">
+            </div>
+            <div class="input-hint">Ít nhất 6 ký tự</div>
+          </div>
+          
+          <div class="form-group">
+            <label class="form-label">
+              <i class="fas fa-check-circle me-2"></i>Xác nhận <span class="required">*</span>
+            </label>
+            <div class="input-cyber">
+              <i class="fas fa-lock input-icon"></i>
+              <input type="password" id="confirmPassword" name="confirmPassword" placeholder="••••••••" required>
+            </div>
+          </div>
+        </div>
+        
+        <div class="form-group">
+          <label class="form-label">
+            <i class="fas fa-id-card me-2"></i>Họ và tên <span class="required">*</span>
+          </label>
+          <div class="input-cyber">
+            <i class="fas fa-id-card input-icon"></i>
+            <input type="text" id="fullName" name="fullName" placeholder="Nhập họ tên đầy đủ" required>
+          </div>
+        </div>
+        
+        <p class="text-white-50">Tài khoản mới có vai trò Viewer. Quản trị viên có thể cấp thêm quyền.</p>
+        
+        <button type="submit" class="btn-cyber-primary">
+          <i class="fas fa-user-plus"></i>
+          Đăng Ký Tài Khoản
+        </button>
+        
+        <a href="login.html" class="btn-cyber-secondary">
+          <i class="fas fa-sign-in-alt"></i>
+          Đã có tài khoản? Đăng nhập
+        </a>
+      </form>
+      
+      <div class="security-badge">
+        <i class="fas fa-shield-alt"></i>
+        <span>Dữ liệu được mã hóa và bảo mật</span>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="auth.js"></script>
+</body>
+</html>

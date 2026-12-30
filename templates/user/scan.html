@@ -1,0 +1,43 @@
+{% extends 'layout.html' %}
+{% block title %}Phân tích file{% endblock %}
+{% block band %}band-tall{% endblock %}
+{% block intro %}<p>Tải lên một file để kiểm tra dấu hiệu mã độc. Hệ thống chỉ đọc nội dung, không chạy file.</p>{% endblock %}
+{% block content %}
+    <section class="panel glass" id="upload-section" aria-label="Tải file lên">
+      <div class="panel-body">
+        <input type="file" id="file-input" class="d-none" tabindex="-1" aria-label="Chọn file">
+        <button type="button" class="dropzone" id="upload-area">
+          <strong>Kéo file vào đây hoặc bấm để chọn</strong>
+          <span class="muted">Mọi định dạng, tối đa 10 MB</span>
+        </button>
+        <div class="chosen d-none" id="selected-file">
+          <div>
+            <div class="chosen-name" id="file-name"></div>
+            <div class="muted" id="file-size"></div>
+          </div>
+          <div class="actions">
+            <button type="button" class="button" id="remove-file">Chọn file khác</button>
+            <button type="button" class="button button-primary" id="analyze-btn">Phân tích</button>
+          </div>
+        </div>
+        <div class="d-none" id="busy" role="status">
+          <p>Đang phân tích <strong id="busy-name"></strong></p>
+          <div class="busy-bar"></div>
+          <p class="muted" id="busy-note"></p>
+        </div>
+      </div>
+    </section>
+    <div class="d-none panel-gap" id="result">{% include 'analysis_detail.html' %}</div>
+    <section class="panel panel-gap" id="how">
+      <div class="panel-head"><h2>Cách hệ thống đánh giá</h2></div>
+      <div class="panel-body explain">
+        <div><h3>Quét nội dung</h3><p>So nội dung file với các mẫu thường gặp ở mã độc, như chèn mã vào tiến trình khác hoặc xóa bản sao lưu.</p></div>
+        <div><h3>Trích xuất chỉ dấu</h3><p>Tìm địa chỉ IP, tên miền, URL, khóa registry và địa chỉ ví để đối chiếu.</p></div>
+        <div><h3>Chấm điểm</h3><p>Điểm từ 0 đến 100. Trên 50 được xem là nguy hiểm, từ 70 trở lên file bị tự động cách ly.</p></div>
+      </div>
+    </section>
+{% endblock %}
+{% block scripts %}
+  <script src="/results.js"></script>
+  <script src="/scan.js"></script>
+{% endblock %}

@@ -1,0 +1,12 @@
+# Chỉ gửi vào image những gì cần để chạy. Bí mật và dữ liệu không bao giờ nằm trong image
+*
+!*.py
+!requirements.txt
+!engines
+!rules
+!static
+!templates
+!tools
+test_*.py
+**/__pycache__
+**/*.pyc

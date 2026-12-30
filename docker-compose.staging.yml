@@ -1,0 +1,8 @@
+# Bản thử trên máy cá nhân: cùng cấu hình production, khác cổng, chỉ nghe trên máy này.
+# docker compose --env-file .env.staging up -d --build
+services:
+  nginx:
+    ports: !override ["127.0.0.1:18080:80", "127.0.0.1:18443:443"]
+  backend:
+    environment:
+      PUBLIC_URL: https://${DOMAIN}:18443

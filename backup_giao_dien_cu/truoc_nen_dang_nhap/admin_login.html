@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  {% include 'head.html' %}
+  <title>Đăng nhập quản trị - BankSecure</title>
+</head>
+<body class="auth-single">
+  <div class="auth-back" data-field></div>
+  <main class="auth">
+    <a class="brand" href="/admin/login">BankSecure<span class="portal-name">Quản trị</span></a>
+    <div class="panel"><div class="panel-body">
+      <h1>Đăng nhập quản trị</h1>
+      <div class="notice d-none" id="message" role="alert"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="username">Tên đăng nhập hoặc email</label>
+          <input class="input" type="text" id="username" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Mật khẩu</label>
+          <input class="input" type="password" id="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="button button-primary button-block" id="loginBtn">Đăng nhập</button>
+      </form>
+    </div></div>
+    <p class="auth-foot">Chỉ dành cho quản trị viên. <a href="/login">Về trang người dùng</a></p>
+  </main>
+  <script nonce="{{ csp_nonce }}">
+    const message = document.getElementById('message');
+    const button = document.getElementById('loginBtn');
+
+    function showMessage(text, ok = false) {
+      message.textContent = text;
+      message.classList.toggle('notice-ok', ok);
+      message.classList.remove('d-none');
+    }
+
+    document.getElementById('loginForm').addEventListener('submit', async event => {
+      event.preventDefault();
+      message.classList.add('d-none');
+      button.disabled = true;
+      button.textContent = 'Đang đăng nhập...';
+      try {
+        const response = await fetch('/api/login', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username: document.getElementById('username').value,
+            password: document.getElementById('password').value,
+            portal: 'admin'
+          })
+        });
+        const data = await response.json();
+        if (response.ok && data.success) {
+          location.href = '/admin';
+          return;
+        }
+        showMessage(data.message || 'Đăng nhập không thành công.');
+      } catch (error) {
+        showMessage('Không kết nối được máy chủ. Vui lòng thử lại.');
+      }
+      button.disabled = false;
+      button.textContent = 'Đăng nhập';
+    });
+  </script>
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập - BankSecure</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=Inter:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="app.css">
+  <script src="theme.js"></script>
+  <script src="background.js"></script>
+</head>
+<body class="auth-page">
+  <aside class="auth-aside" data-field>
+    <h2>Kiểm tra file trước khi mở</h2>
+    <ul>
+      <li>Tìm mẫu mã độc trong nội dung mà không chạy file</li>
+      <li>Tách riêng IP, tên miền, URL và khóa registry để đối chiếu</li>
+      <li>Cách ly file nguy hiểm và lưu báo cáo PDF</li>
+    </ul>
+    <button type="button" class="motion-button" id="motion-toggle"></button>
+  </aside>
+  <main class="auth">
+    <a class="brand" href="/">BankSecure</a>
+    <div class="panel"><div class="panel-body">
+      <h1>Đăng nhập</h1>
+      <div class="notice d-none" id="message" role="alert"></div>
+      <form id="loginForm">
+        <div class="field">
+          <label for="username">Tên đăng nhập hoặc email</label>
+          <input class="input" type="text" id="username" autocomplete="username" required autofocus>
+        </div>
+        <div class="field">
+          <label for="password">Mật khẩu</label>
+          <input class="input" type="password" id="password" autocomplete="current-password" required>
+        </div>
+        <button type="submit" class="button button-primary button-block" id="loginBtn">Đăng nhập</button>
+      </form>
+    </div></div>
+    <p class="auth-foot">Chưa có tài khoản? <a href="/register">Đăng ký</a><br>Quên mật khẩu? Liên hệ quản trị viên.</p>
+  </main>
+  <script src="login.js"></script>
+</body>
+</html>

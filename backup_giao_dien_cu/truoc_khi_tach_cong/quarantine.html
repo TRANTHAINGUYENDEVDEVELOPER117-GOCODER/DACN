@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Cách ly - BankSecure</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="app.css">
+  <script src="theme.js"></script>
+  <script src="background.js"></script>
+</head>
+<body class="app">
+  <nav class="navbar navbar-expand-lg sidebar" aria-label="Điều hướng chính">
+    <div class="container">
+      <a class="brand" href="/">BankSecure</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false">Menu</button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="/">Phân tích</a></li>
+          <li class="nav-item"><a class="nav-link" href="/#history">Lịch sử</a></li>
+          <li class="nav-item"><a class="nav-link" href="/download_reports.html">Báo cáo</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="/quarantine.html">Cách ly</a></li>
+        </ul>
+        <ul class="navbar-nav">
+          <li class="nav-item"><button type="button" class="theme-toggle" id="theme-toggle"></button></li>
+          <li class="nav-item"><button type="button" class="theme-toggle" id="motion-toggle"></button></li>
+          <li class="nav-item dropdown d-none" id="userDropdownContainer">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span><span id="displayUsername"></span><span class="role" id="displayRole"></span></span>
+            </a>
+            <ul class="dropdown-menu">
+              <li><span class="dropdown-item-text muted" id="displayEmail"></span></li>
+              <li><hr class="dropdown-divider"></li>
+              <li id="adminMenuContainer" class="d-none"><button class="dropdown-item" type="button" onclick="showUserManagement()">Quản lý người dùng</button></li>
+              <li><button class="dropdown-item" type="button" onclick="logout()">Đăng xuất</button></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="band" data-field></div>
+  <main class="container">
+    <header class="page-head">
+      <h1>File cách ly</h1>
+      <p>File bị cách ly được nén kèm mật khẩu nên không thể mở trực tiếp. Quản trị viên và chuyên viên phân tích có thể khôi phục, chỉ quản trị viên được xóa vĩnh viễn.</p>
+    </header>
+    <div class="panel totals">
+      <div><strong id="stat-quarantined">0</strong><span>Đang cách ly</span></div>
+      <div><strong id="stat-restored">0</strong><span>Đã khôi phục</span></div>
+      <div><strong id="stat-deleted">0</strong><span>Đã xóa</span></div>
+    </div>
+    <section class="panel">
+      <div class="panel-head">
+        <h2>Danh sách</h2>
+        <select class="input" id="status-filter" aria-label="Lọc theo trạng thái">
+          <option value="quarantined">Đang cách ly</option>
+          <option value="restored">Đã khôi phục</option>
+          <option value="deleted">Đã xóa</option>
+          <option value="all">Tất cả</option>
+        </select>
+      </div>
+      <div class="table-wrap" id="quarantine-list"><p class="empty">Đang tải...</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>&copy; 2025 BankSecure. Hệ thống phân tích mã độc.</span>
+      <span><a href="mailto:TranThaiNguyen@banksecure.com">TranThaiNguyen@banksecure.com</a>, <a href="tel:+840776801765">+84 077 680 1765</a>, 66 Nguyễn Huệ, Quận 1, TP.HCM</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    const list = document.getElementById('quarantine-list');
+    const filter = document.getElementById('status-filter');
+    const STATUS = {
+      quarantined: ['Đang cách ly', 'tag-warn'],
+      restored: ['Đã khôi phục', 'tag-ok'],
+      deleted: ['Đã xóa', '']
+    };
+    let role = 'viewer';
+
+    function rowActions(file) {
+      if (file.status !== 'quarantined') return '';
+      const name = escapeHtml(file.original_filename);
+      const restore = role === 'admin' || role === 'analyst'
+        ? `<button type="button" class="button button-small" data-action="restore" data-id="${file.id}" data-name="${name}">Khôi phục</button>` : '';
+      const remove = role === 'admin'
+        ? `<button type="button" class="button button-small text-danger-link" data-action="delete" data-id="${file.id}" data-name="${name}">Xóa</button>` : '';
+      return `<div class="actions" style="flex-wrap: nowrap; justify-content: flex-end">${restore}${remove}</div>`;
+    }
+
+    async function load() {
+      try {
+        const [{ statistics }, { files }] = await Promise.all([
+          requestJson('/api/quarantine/statistics'),
+          requestJson(`/api/quarantine/list?status=${filter.value}`)
+        ]);
+        document.getElementById('stat-quarantined').textContent = statistics.total_quarantined ?? 0;
+        document.getElementById('stat-restored').textContent = statistics.total_restored ?? 0;
+        document.getElementById('stat-deleted').textContent = statistics.total_deleted ?? 0;
+        if (!files.length) {
+          list.innerHTML = '<p class="empty">Không có file nào ở trạng thái này.</p>';
+          return;
+        }
+        list.innerHTML = `<table class="data">
+          <thead><tr><th>File</th><th>Trạng thái</th><th class="num">Điểm</th><th>Người thực hiện</th><th>Thời gian</th><th></th></tr></thead>
+          <tbody>${files.map(f => `<tr>
+            <td class="name">${escapeHtml(f.original_filename)}
+              <div class="muted">${formatFileSize(f.file_size)}</div>
+              <div class="muted mono" title="${escapeHtml(f.file_hash_sha256)}">SHA-256 ${escapeHtml((f.file_hash_sha256 || '').slice(0, 16))}...</div></td>
+            <td><span class="tag ${STATUS[f.status]?.[1] ?? ''}">${escapeHtml(STATUS[f.status]?.[0] ?? f.status)}</span></td>
+            <td class="num">${Number(f.threat_level) || 0}</td>
+            <td>${escapeHtml(f.quarantined_by_username)}</td>
+            <td class="nowrap">${formatDateTime(f.created_at, true)}</td>
+            <td>${rowActions(f)}</td>
+          </tr>`).join('')}</tbody></table>`;
+      } catch (error) {
+        list.innerHTML = `<p class="empty">Không tải được danh sách: ${escapeHtml(error.message)}</p>`;
+      }
+    }
+
+    list.addEventListener('click', async event => {
+      const button = event.target.closest('button[data-action]');
+      if (!button) return;
+      const { action, id, name } = button.dataset;
+      const restoring = action === 'restore';
+      const accepted = await confirmDialog(restoring
+        ? { title: 'Khôi phục file', message: `Khôi phục "${name}"?\nFile này có thể gây hại nếu được mở.`, confirmText: 'Khôi phục' }
+        : { title: 'Xóa vĩnh viễn', message: `Xóa "${name}" khỏi hệ thống?\nKhông thể hoàn tác thao tác này.`, confirmText: 'Xóa vĩnh viễn', danger: true });
+      if (!accepted) return;
+      button.disabled = true;
+      try {
+        const data = await requestJson(`/api/quarantine/${action}/${id}`, { method: restoring ? 'POST' : 'DELETE' });
+        showToast(restoring ? `Đã khôi phục vào ${data.restored_path}` : `Đã xóa ${name}`);
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+      load();
+    });
+
+    filter.addEventListener('change', load);
+    requestJson('/api/check-auth').then(user => { role = user.role; }).catch(() => {}).finally(load);
+  </script>
+</body>
+</html>

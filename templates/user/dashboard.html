@@ -1,0 +1,35 @@
+{% extends 'layout.html' %}
+{% block title %}Tổng quan{% endblock %}
+{% block intro %}<p>Xin chào {{ session.username }}. Đây là hoạt động phân tích của bạn.</p>{% endblock %}
+{% block head_actions %}<a class="button button-primary d-lg-none" href="/scan">Phân tích file mới</a>{% endblock %}
+{% block content %}
+    <div class="panel totals">
+      <div><strong id="total-all">0</strong><span>Lần phân tích</span></div>
+      <div><strong id="total-danger">0</strong><span>Kết quả nguy hiểm</span></div>
+      <div><strong id="total-warn">0</strong><span>Cần xem xét</span></div>
+      <div><strong id="total-quarantined">0</strong><span>File đang cách ly</span></div>
+    </div>
+    <section class="panel">
+      <div class="panel-head"><h2>Phân tích gần đây</h2><a href="/history">Xem tất cả</a></div>
+      <div class="table-wrap" id="recent"><p class="empty">Đang tải...</p></div>
+    </section>
+    {% include 'charts.html' %}
+{% endblock %}
+{% block scripts %}
+  <script src="/results.js"></script>
+  <script src="/overview.js"></script>
+  <script nonce="{{ csp_nonce }}">
+    Promise.all([requestJson('/api/analysis/logs?scope=mine'), requestJson('/api/quarantine/statistics?scope=mine')])
+      .then(([{ logs }, { statistics }]) => {
+        const counts = countVerdicts(logs);
+        countTo($('total-all'), logs.length);
+        countTo($('total-danger'), counts[0]);
+        countTo($('total-warn'), counts[1]);
+        countTo($('total-quarantined'), statistics.total_quarantined ?? 0);
+        $('recent').innerHTML = logs.length ? historyTable(logs.slice(0, 5))
+          : '<p class="empty">Bạn chưa phân tích file nào.<br><a href="/scan">Phân tích file đầu tiên</a></p>';
+        renderCharts(logs);
+      })
+      .catch(error => { $('recent').innerHTML = `<p class="empty">Không tải được dữ liệu: ${escapeHtml(error.message)}</p>`; });
+  </script>
+{% endblock %}

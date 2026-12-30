@@ -1,0 +1,17 @@
+# ClamAV và FreshClam (tự cập nhật chữ ký). Docker cần khởi động cùng máy chủ.
+# Bật hoặc áp dụng cấu hình: docker compose -f docker-compose.clamav.yml up -d
+# Tắt: docker compose -f docker-compose.clamav.yml stop
+name: banksecure
+services:
+  clamav:
+    image: clamav/clamav:stable
+    restart: unless-stopped  # tự chạy lại khi Docker khởi động, trừ khi đã dừng thủ công
+    mem_limit: 3g
+    environment:
+      CLAMD_CONF_ConcurrentDatabaseReload: "no"  # không giữ hai bản dữ liệu trong RAM; tạm ngừng quét lúc nạp bản mới
+    ports:
+      - "127.0.0.1:3310:3310"  # clamd không có mật khẩu, không mở ra ngoài máy này
+    volumes:
+      - clamav-db:/var/lib/clamav
+volumes:
+  clamav-db:

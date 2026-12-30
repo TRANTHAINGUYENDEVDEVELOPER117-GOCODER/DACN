@@ -1,0 +1,7 @@
+{% extends 'layout.html' %}
+{% block title %}File cách ly{% endblock %}
+{% block intro %}<p>Mọi file đang được cách ly trên hệ thống. File khôi phục có thể gây hại nếu được mở.</p>{% endblock %}
+{% block content %}{% include 'quarantine_table.html' %}{% endblock %}
+{% block scripts %}
+  <script src="/quarantine.js"></script>
+{% endblock %}

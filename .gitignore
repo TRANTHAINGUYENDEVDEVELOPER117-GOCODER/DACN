@@ -1,0 +1,27 @@
+# Bí mật và dữ liệu, không bao giờ đưa lên Git
+.env
+.secret_key
+users.json
+*.db
+backup_database/
+.env.production
+.env.staging
+secrets/
+backups/
+monitor-state.json
+
+# Mẫu tải lên, file cách ly, báo cáo
+uploads/
+quarantine/
+reports/
+temp/
+
+# File tự sinh
+*.log
+__pycache__/
+*.pyc
+.pytest_cache/
+.vs/
+
+# Thư viện Node, cài lại bằng npm install
+node_modules/

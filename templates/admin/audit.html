@@ -1,0 +1,43 @@
+{% extends 'layout.html' %}
+{% block title %}Nhật ký{% endblock %}
+{% block intro %}<p>Các thao tác đã được ghi lại trên hệ thống.</p>{% endblock %}
+{% block content %}
+    <section class="panel">
+      <div class="panel-head filters">
+        <select class="input" id="action" aria-label="Lọc theo hành động"><option value="">Mọi hành động</option></select>
+        <label class="inline">Từ <input type="date" class="input" id="from"></label>
+        <label class="inline">Đến <input type="date" class="input" id="to"></label>
+      </div>
+      <div class="table-wrap" id="audit"><p class="empty">Đang tải...</p></div>
+      <div class="pager" id="pager">
+        <button type="button" class="button button-small" data-step="-1">Trang trước</button>
+        <span class="muted" id="page-info"></span>
+        <button type="button" class="button button-small" data-step="1">Trang sau</button>
+      </div>
+    </section>
+{% endblock %}
+{% block scripts %}
+  <script src="/audit.js"></script>
+  <script nonce="{{ csp_nonce }}">
+    const SIZE = 25;
+    let page = 0;
+    $('action').insertAdjacentHTML('beforeend', Object.entries(ACTION_NAMES).map(([key, name]) => `<option value="${key}">${name}</option>`).join(''));
+    async function load() {
+      const query = new URLSearchParams({ limit: SIZE + 1, offset: page * SIZE });
+      for (const [key, id] of [['action_type', 'action'], ['start_date', 'from'], ['end_date', 'to']]) if ($(id).value) query.set(key, $(id).value);
+      try {
+        const { logs } = await requestJson(`/api/audit-logs?${query}`);
+        $('audit').innerHTML = auditTable(logs.slice(0, SIZE));
+        $('page-info').textContent = `Trang ${page + 1}`;
+        const [back, next] = $('pager').querySelectorAll('button');
+        back.disabled = !page;
+        next.disabled = logs.length <= SIZE;
+      } catch (error) {
+        $('audit').innerHTML = `<p class="empty">Không tải được nhật ký: ${escapeHtml(error.message)}</p>`;
+      }
+    }
+    for (const id of ['action', 'from', 'to']) $(id).addEventListener('change', () => { page = 0; load(); });
+    $('pager').addEventListener('click', event => { if (event.target.dataset.step) { page += Number(event.target.dataset.step); load(); } });
+    load();
+  </script>
+{% endblock %}

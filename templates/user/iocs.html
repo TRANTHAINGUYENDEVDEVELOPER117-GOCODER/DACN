@@ -1,0 +1,38 @@
+{% extends 'layout.html' %}
+{% block title %}Trích xuất chỉ dấu{% endblock %}
+{% block intro %}<p>Dán nhật ký, email hoặc đoạn mã để tách riêng địa chỉ IP, tên miền, URL và các chỉ dấu khác.</p>{% endblock %}
+{% block content %}
+    <section class="panel">
+      <form class="panel-body" id="ioc-form">
+        <div class="field">
+          <label for="content">Nội dung cần trích xuất</label>
+          <textarea class="input mono" id="content" rows="9" maxlength="200000" required></textarea>
+          <small>Tối đa 200.000 ký tự. Nội dung được xử lý trên máy chủ BankSecure và không được lưu lại.</small>
+        </div>
+        <button type="submit" class="button button-primary">Trích xuất</button>
+      </form>
+    </section>
+    <section class="panel panel-gap d-none" id="ioc-result">
+      <div class="panel-head"><h2>Chỉ dấu tìm thấy</h2></div>
+      <div class="panel-body" id="ioc-list"></div>
+    </section>
+{% endblock %}
+{% block scripts %}
+  <script src="/results.js"></script>
+  <script nonce="{{ csp_nonce }}">
+    $('ioc-form').addEventListener('submit', async event => {
+      event.preventDefault();
+      const button = event.submitter;
+      if (button) button.disabled = true;
+      try {
+        const { iocs } = await postJson('/api/extract-iocs', { content: $('content').value });
+        $('ioc-list').innerHTML = renderIndicators(iocs, Infinity);
+        $('ioc-result').classList.remove('d-none');
+        $('ioc-result').scrollIntoView({ block: 'nearest' });
+      } catch (error) {
+        showToast(error.message, 'error');
+      }
+      if (button) button.disabled = false;
+    });
+  </script>
+{% endblock %}

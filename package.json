@@ -1,0 +1,14 @@
+{
+  "name": "banksecure-sandbox",
+  "version": "1.0.0",
+  "description": "BankSecure Sandbox Application",
+  "main": "server.py",
+  "scripts": {
+    "start": "python server.py"
+  },
+  "dependencies": {
+    "axios": "^1.13.2",
+    "cors": "^2.8.5",
+    "express": "^4.18.2"
+  }
+}

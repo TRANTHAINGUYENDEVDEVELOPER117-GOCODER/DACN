@@ -1,0 +1,4 @@
+# Chạy trong Linux, phải giữ xuống dòng kiểu LF
+deploy/* text eol=lf
+Dockerfile text eol=lf
+.env.production.example text eol=lf

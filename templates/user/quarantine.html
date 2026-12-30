@@ -1,0 +1,7 @@
+{% extends 'layout.html' %}
+{% block title %}File cách ly{% endblock %}
+{% block intro %}<p>File được nén kèm mật khẩu nên không thể mở trực tiếp. Chỉ quản trị viên và chuyên viên được khôi phục.</p>{% endblock %}
+{% block content %}{% include 'quarantine_table.html' %}{% endblock %}
+{% block scripts %}
+  <script src="/quarantine.js"></script>
+{% endblock %}

@@ -1,0 +1,330 @@
+# BankSecure production trên một VPS. Hướng dẫn: DEPLOYMENT.md
+# Chạy: docker compose --env-file .env.production up -d --build
+name: ${COMPOSE_PROJECT_NAME:-banksecure-prod}
+
+x-service: &service
+  # Tự chạy lại khi tiến trình thoát và khi máy chủ khởi động lại, trừ khi quản trị viên đã dừng
+  restart: unless-stopped
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  pids_limit: 200
+  logging:
+    driver: json-file
+    options: {max-size: "10m", max-file: "5"}
+
+x-app: &app
+  <<: *service
+  image: banksecure-app:${APP_VERSION:-latest}
+  read_only: true
+  tmpfs: ["/tmp:size=128m,mode=1777"]
+
+x-app-environment: &app-environment
+  BANKSECURE_ENV: production
+  PUBLIC_URL: https://${DOMAIN:?chưa đặt DOMAIN}
+  DATABASE_URL: postgresql://banksecure@postgres/banksecure
+  POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+  REDIS_URL: redis://valkey:6379/0
+  VALKEY_PASSWORD_FILE: /run/secrets/valkey_password
+  CLAMAV_HOST: clamav
+  CLAMAV_PORT: "3310"
+
+x-smtp-environment: &smtp-environment
+  SMTP_HOST: ${SMTP_HOST:-}
+  SMTP_PORT: ${SMTP_PORT:-587}
+  SMTP_USER: ${SMTP_USER:-}
+  SMTP_PASSWORD_FILE: /run/secrets/smtp_password
+
+# Tra cứu bên ngoài: tắt khi file khóa trống
+x-lookup-environment: &lookup-environment
+  ABUSECH_AUTH_KEY_FILE: /run/secrets/abusech_auth_key
+  ABUSECH_SEND_IOCS: ${ABUSECH_SEND_IOCS:-}
+  VIRUSTOTAL_API_KEY_FILE: /run/secrets/virustotal_api_key
+
+services:
+  nginx:
+    <<: *service
+    build: {context: deploy, dockerfile: nginx.Dockerfile}
+    image: banksecure-nginx:${APP_VERSION:-latest}
+    cap_add: [CHOWN, SETUID, SETGID, NET_BIND_SERVICE, DAC_OVERRIDE]
+    read_only: true
+    tmpfs: ["/run", "/var/cache/nginx", "/etc/nginx/conf.d", "/tmp"]
+    environment:
+      DOMAIN: ${DOMAIN}
+      NGINX_ENVSUBST_FILTER: ^DOMAIN$$
+    ports: ["80:80", "443:443"]  # hai cổng duy nhất mở ra Internet
+    volumes:
+      - letsencrypt:/etc/letsencrypt:ro
+      - acme-webroot:/var/www/certbot:ro
+    networks: [edge]
+    mem_limit: 96m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1/nginx-health"]
+      interval: 15s
+      timeout: 5s
+      retries: 3
+
+  certbot:
+    <<: *service
+    image: certbot/certbot:latest
+    profiles: [letsencrypt]
+    entrypoint: ["/bin/sh", "/certbot.sh"]
+    environment:
+      DOMAIN: ${DOMAIN}
+      LETSENCRYPT_EMAIL: ${LETSENCRYPT_EMAIL:-}
+    volumes:
+      - ./deploy/certbot.sh:/certbot.sh:ro
+      - letsencrypt:/etc/letsencrypt
+      - acme-webroot:/var/www/certbot
+    networks: [egress]
+    mem_limit: 128m
+
+  backend:
+    <<: *app
+    build: .
+    environment:
+      <<: [*app-environment, *smtp-environment, *lookup-environment]
+      ADMIN_PASSWORD_FILE: /run/secrets/admin_password
+      ADMIN_EMAIL: ${ALERT_EMAIL:-}
+      SECRET_KEY_FILE: /run/secrets/secret_key
+      PAYPAL_CLIENT_ID_FILE: /run/secrets/paypal_client_id
+      PAYPAL_CLIENT_SECRET_FILE: /run/secrets/paypal_client_secret
+      WEB_WORKERS: ${WEB_WORKERS:-2}
+    secrets:
+      - secret_key
+      - postgres_password
+      - valkey_password
+      - admin_password
+      - smtp_password
+      - paypal_client_id
+      - paypal_client_secret
+      - abusech_auth_key
+      - virustotal_api_key
+    volumes: ["app-data:/data"]
+    networks: [edge, data, scan]
+    depends_on:
+      postgres: {condition: service_healthy}
+      valkey: {condition: service_healthy}
+    mem_limit: 768m
+    stop_grace_period: 30s
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8000/healthz', timeout=4)"]
+      interval: 15s
+      timeout: 6s
+      retries: 3
+      start_period: 90s
+
+  worker:
+    <<: *app
+    command: ["python", "/app/worker.py"]
+    environment:
+      <<: *app-environment
+      SECRET_KEY: khong-dung-o-day  # worker không ký phiên đăng nhập
+      OUTBOUND_URL: http://gateway:8080
+    secrets: [postgres_password, valkey_password]  # không giữ khóa của dịch vụ bên ngoài
+    volumes: ["app-data:/data"]
+    networks: [data, scan, outbound]  # cả ba đều là mạng nội bộ: worker không có đường ra Internet
+    depends_on:
+      backend: {condition: service_healthy}  # backend tạo bảng ở lần chạy đầu
+    deploy: {replicas: "${WORKER_COUNT:-1}"}
+    mem_limit: 1g
+    cpus: ${WORKER_CPUS:-1.5}
+    stop_grace_period: 90s  # đủ để làm xong file đang phân tích
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(time.time()-os.path.getmtime('/tmp/worker-alive')>60)"]
+      interval: 20s
+      timeout: 5s
+      retries: 3
+      start_period: 90s
+
+  # Gửi email và tra cứu bên ngoài hộ worker. Chỉ thấy thư mục báo cáo, không thấy file người dùng tải lên
+  gateway:
+    <<: *app
+    command: ["python", "/app/gateway.py"]
+    environment:
+      <<: [*app-environment, *smtp-environment, *lookup-environment]
+      SECRET_KEY: khong-dung-o-day  # gateway không ký phiên đăng nhập
+    secrets: [postgres_password, valkey_password, smtp_password, abusech_auth_key, virustotal_api_key]
+    volumes:
+      - type: volume
+        source: app-data
+        target: /data/reports
+        read_only: true
+        volume: {subpath: reports}
+    networks: [data, outbound, egress]
+    depends_on:
+      backend: {condition: service_healthy}  # backend tạo thư mục báo cáo ở lần chạy đầu
+    mem_limit: 256m
+    stop_grace_period: 60s  # đủ để gửi xong email đang gửi
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request as u; u.urlopen('http://127.0.0.1:8080/status', timeout=4)"]
+      interval: 20s
+      timeout: 6s
+      retries: 3
+      start_period: 60s
+
+  clamav:
+    <<: *service
+    image: clamav/clamav:stable
+    # Chạy clamd trực tiếp, không qua kịch bản mặc định của image: clamd chết thì container thoát và Docker chạy lại
+    command: ["--foreground"]
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
+    environment:
+      CLAMD_CONF_ConcurrentDatabaseReload: "no"  # không giữ hai bản chữ ký trong RAM; tạm ngừng quét lúc nạp bản mới
+      CLAMD_CONF_SelfCheck: "600"  # mỗi 10 phút tự nạp chữ ký mà freshclam vừa tải
+    volumes: ["clamav-db:/var/lib/clamav"]
+    networks: [scan]  # mạng nội bộ, không có đường ra Internet. Không mở cổng 3310 ra máy chủ
+    mem_limit: ${CLAMAV_MEMORY:-2g}
+    healthcheck:
+      test: ["CMD", "clamdcheck.sh"]
+      interval: 30s
+      timeout: 20s
+      retries: 5
+      start_period: 6m
+
+  freshclam:
+    <<: *service
+    image: clamav/clamav:stable
+    command: ["freshclam", "--daemon", "--foreground", "--stdout", "--user=clamav", "--checks=12"]
+    cap_add: [CHOWN, SETUID, SETGID, DAC_OVERRIDE, FOWNER]
+    environment:
+      CLAMAV_NO_CLAMD: "true"
+      FRESHCLAM_CONF_TestDatabases: "no"  # khỏi nạp thử cả bộ vào RAM (1 GB). File vẫn được kiểm tra chữ ký số
+    volumes: ["clamav-db:/var/lib/clamav"]
+    networks: [egress]
+    mem_limit: 512m
+    healthcheck:
+      test: ["CMD", "pidof", "freshclam"]
+      interval: 60s
+      timeout: 5s
+      retries: 3
+
+  postgres:
+    <<: *service
+    image: postgres:17-alpine
+    cap_add: [CHOWN, DAC_OVERRIDE, FOWNER, SETGID, SETUID]
+    environment:
+      POSTGRES_USER: banksecure
+      POSTGRES_DB: banksecure
+      POSTGRES_PASSWORD_FILE: /run/secrets/postgres_password
+    secrets: [postgres_password]
+    volumes: ["postgres-data:/var/lib/postgresql/data"]
+    networks: [data]
+    shm_size: 128m
+    mem_limit: 512m
+    stop_grace_period: 60s
+    healthcheck:
+      test: ["CMD", "pg_isready", "-U", "banksecure", "-d", "banksecure", "-h", "127.0.0.1"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 60s
+
+  valkey:
+    <<: *service
+    image: valkey/valkey:8-alpine
+    # Chỉ giữ bộ đếm và số liệu ngắn hạn. Hàng đợi nằm trong PostgreSQL, nên không cần ghi ra đĩa
+    entrypoint: ["sh", "-c", "exec valkey-server --requirepass \"$$(cat /run/secrets/valkey_password)\" --save '' --appendonly no --maxmemory 64mb --maxmemory-policy volatile-ttl"]
+    user: "999:1000"
+    read_only: true
+    secrets: [valkey_password]
+    networks: [data]
+    mem_limit: 128m
+    healthcheck:
+      test: ["CMD-SHELL", "REDISCLI_AUTH=$$(cat /run/secrets/valkey_password) valkey-cli ping | grep -q PONG"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  monitor:
+    <<: *app
+    command: ["python", "/app/monitor.py"]
+    environment:
+      <<: [*app-environment, *smtp-environment]
+      COMPOSE_PROJECT: ${COMPOSE_PROJECT_NAME:-banksecure-prod}
+      MONITOR_STATE: /state/monitor-state.json
+      SECRET_KEY: khong-dung-o-day  # monitor không ký phiên đăng nhập
+      ALERT_EMAIL: ${ALERT_EMAIL:-}
+    secrets: [postgres_password, valkey_password, smtp_password]
+    volumes:
+      - monitor-state:/state
+      - ${BACKUP_PATH:-./backups}:/backups:ro
+    networks: [data, scan, control, egress]
+    depends_on:
+      backend: {condition: service_healthy}
+    mem_limit: 384m
+    healthcheck:
+      test: ["CMD", "python", "-c", "import os,sys,time; sys.exit(time.time()-os.path.getmtime('/tmp/monitor-alive')>120)"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 60s
+
+  # Chỗ duy nhất chạm vào Docker. Chỉ cho xem trạng thái và khởi động lại container, mọi lệnh khác bị từ chối
+  docker-proxy:
+    <<: *service
+    image: nginx:1.29-alpine
+    cap_add: [CHOWN, SETUID, SETGID]
+    read_only: true
+    tmpfs: ["/run", "/var/cache/nginx", "/tmp"]
+    entrypoint: ["nginx", "-g", "daemon off;"]
+    volumes:
+      - ./deploy/docker-proxy.conf:/etc/nginx/nginx.conf:ro
+      - /var/run/docker.sock:/var/run/docker.sock
+    networks: [control]
+    mem_limit: 48m
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:2375/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+  backup:
+    <<: *service
+    image: postgres:17-alpine
+    entrypoint: ["sh", "/backup.sh"]
+    cap_add: [DAC_OVERRIDE]
+    read_only: true
+    environment:
+      BACKUP_KEEP_DAYS: ${BACKUP_KEEP_DAYS:-14}
+    secrets: [postgres_password]
+    volumes:
+      - ./deploy/backup.sh:/backup.sh:ro
+      - app-data:/data:ro
+      - ${BACKUP_PATH:-./backups}:/backups
+    networks: [data]
+    depends_on:
+      backend: {condition: service_healthy}
+    mem_limit: 256m
+    healthcheck:
+      test: ["CMD-SHELL", "find /backups/last_success -mmin -1560 | grep -q ."]
+      interval: 5m
+      timeout: 10s
+      retries: 3
+      start_period: 15m
+
+networks:
+  edge:  # Nginx và backend
+  data: {internal: true}  # PostgreSQL, Valkey
+  scan: {internal: true}  # ClamAV
+  outbound: {internal: true}  # worker hỏi gateway
+  control: {internal: true}  # docker-proxy, chỉ monitor vào được
+  egress:  # những dịch vụ cần gọi ra Internet
+
+volumes:
+  postgres-data:
+  app-data:
+  clamav-db:
+  letsencrypt:
+  acme-webroot:
+  monitor-state:
+
+secrets:
+  secret_key: {file: ./secrets/secret_key}
+  postgres_password: {file: ./secrets/postgres_password}
+  valkey_password: {file: ./secrets/valkey_password}
+  admin_password: {file: ./secrets/admin_password}
+  smtp_password: {file: ./secrets/smtp_password}
+  paypal_client_id: {file: ./secrets/paypal_client_id}
+  paypal_client_secret: {file: ./secrets/paypal_client_secret}
+  abusech_auth_key: {file: ./secrets/abusech_auth_key}
+  virustotal_api_key: {file: ./secrets/virustotal_api_key}

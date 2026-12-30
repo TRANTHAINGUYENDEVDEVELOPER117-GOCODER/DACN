@@ -1,0 +1,41 @@
+{% extends 'layout.html' %}
+{% block title %}Người dùng{% endblock %}
+{% block intro %}<p>Quản lý tài khoản và vai trò. Thay đổi có hiệu lực ngay với người đang đăng nhập.</p>{% endblock %}
+{% block head_actions %}<button type="button" class="button button-primary" id="add-user">Thêm người dùng</button>{% endblock %}
+{% block content %}
+    <section class="panel">
+      <div class="panel-head filters">
+        <input type="search" class="input" id="search" placeholder="Tên hoặc email" aria-label="Tìm người dùng">
+        <select class="input" id="role" aria-label="Lọc theo vai trò"><option value="">Mọi vai trò</option></select>
+        <span class="muted" id="count"></span>
+      </div>
+      <div class="table-wrap" id="users"><p class="empty">Đang tải...</p></div>
+    </section>
+    <dialog id="user-dialog">
+      <form id="user-form">
+        <div class="panel-head"><h2>Thêm người dùng</h2></div>
+        <div class="panel-body">
+          <div class="field"><label for="u-name">Họ tên</label><input class="input" id="u-name" required></div>
+          <div class="field"><label for="u-username">Tên đăng nhập</label><input class="input" id="u-username" minlength="4" autocomplete="off" required></div>
+          <div class="field"><label for="u-email">Email</label><input class="input" type="email" id="u-email" required></div>
+          <div class="field"><label for="u-password">Mật khẩu ban đầu</label><input class="input" type="password" id="u-password" minlength="6" autocomplete="new-password" required><small>Người dùng có thể đổi lại ở trang Tài khoản.</small></div>
+          <div class="field"><label for="u-role">Vai trò</label><select class="input" id="u-role"></select></div>
+        </div>
+        <div class="dialog-actions"><button type="button" class="button" id="cancel-user">Hủy</button><button type="submit" class="button button-primary">Thêm</button></div>
+      </form>
+    </dialog>
+    <dialog id="reset-dialog">
+      <form method="dialog">
+        <div class="panel-head"><h2>Mật khẩu mới</h2></div>
+        <div class="panel-body">
+          <div class="field">
+            <label for="reset-password">Mật khẩu của <span id="reset-username"></span></label>
+            <input class="input mono" id="reset-password" autocomplete="off" spellcheck="false" readonly>
+            <small>Chỉ hiện một lần. Hãy gửi riêng cho người dùng và nhắc họ đổi lại ở trang Tài khoản.</small>
+          </div>
+        </div>
+        <div class="dialog-actions"><button type="button" class="button" id="copy-password">Sao chép</button><button class="button button-primary">Xong</button></div>
+      </form>
+    </dialog>
+{% endblock %}
+{% block scripts %}<script src="/users.js"></script>{% endblock %}

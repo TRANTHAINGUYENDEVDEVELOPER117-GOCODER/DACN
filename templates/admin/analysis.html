@@ -1,0 +1,9 @@
+{% extends 'layout.html' %}
+{% block title %}Kết quả phân tích{% endblock %}
+{% block intro %}<p id="file-title"></p>{% endblock %}
+{% block head_actions %}<a class="button" href="/admin/analyses">Về trang Lượt phân tích</a>{% endblock %}
+{% block content %}{% include 'analysis_detail.html' %}{% endblock %}
+{% block scripts %}
+  <script src="/results.js"></script>
+  <script nonce="{{ csp_nonce }}">openAnalysis({{ analysis_id }});</script>
+{% endblock %}

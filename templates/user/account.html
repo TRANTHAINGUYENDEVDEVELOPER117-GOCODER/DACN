@@ -1,0 +1,44 @@
+{% extends 'layout.html' %}
+{% block title %}Tài khoản{% endblock %}
+{% block intro %}<p>Đang đăng nhập với tên {{ session.username }}, vai trò {{ role_name | lower }}.</p>{% endblock %}
+{% block content %}
+    <div class="columns">
+      <section class="panel">
+        <div class="panel-head"><h2>Email</h2></div>
+        <form class="panel-body" id="email-form">
+          <div class="field">
+            <label for="email">Địa chỉ email</label>
+            <input class="input" type="email" id="email" value="{{ session.email }}" autocomplete="email" required>
+            <small>Dùng để đăng nhập và nhận báo cáo.</small>
+          </div>
+          <button type="submit" class="button button-primary">Lưu email</button>
+        </form>
+      </section>
+      <section class="panel">
+        <div class="panel-head"><h2>Đổi mật khẩu</h2></div>
+        <form class="panel-body" id="password-form">
+          <input type="text" autocomplete="username" value="{{ session.username }}" hidden>
+          <div class="field"><label for="current">Mật khẩu hiện tại</label><input class="input" type="password" id="current" autocomplete="current-password" required></div>
+          <div class="field"><label for="new">Mật khẩu mới</label><input class="input" type="password" id="new" minlength="6" autocomplete="new-password" required><small>Ít nhất 6 ký tự.</small></div>
+          <div class="field"><label for="again">Nhập lại mật khẩu mới</label><input class="input" type="password" id="again" autocomplete="new-password" required></div>
+          <button type="submit" class="button button-primary">Đổi mật khẩu</button>
+        </form>
+      </section>
+    </div>
+{% endblock %}
+{% block scripts %}
+  <script nonce="{{ csp_nonce }}">
+    $('email-form').addEventListener('submit', event => {
+      event.preventDefault();
+      postJson('/api/user/update-email', { email: $('email').value })
+        .then(() => showToast('Đã lưu email')).catch(error => showToast(error.message, 'error'));
+    });
+    $('password-form').addEventListener('submit', event => {
+      event.preventDefault();
+      if ($('new').value !== $('again').value) return showToast('Hai mật khẩu mới không khớp', 'error');
+      postJson('/api/account/password', { current: $('current').value, new: $('new').value })
+        .then(() => { event.target.reset(); showToast('Đã đổi mật khẩu'); })
+        .catch(error => showToast(error.message, 'error'));
+    });
+  </script>
+{% endblock %}

@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Báo cáo PDF - BankSecure</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="app.css">
+  <script src="theme.js"></script>
+  <script src="background.js"></script>
+</head>
+<body class="app">
+  <nav class="navbar navbar-expand-lg sidebar" aria-label="Điều hướng chính">
+    <div class="container">
+      <a class="brand" href="/">BankSecure</a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false">Menu</button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item"><a class="nav-link" href="/">Phân tích</a></li>
+          <li class="nav-item"><a class="nav-link" href="/#history">Lịch sử</a></li>
+          <li class="nav-item"><a class="nav-link active" aria-current="page" href="/download_reports.html">Báo cáo</a></li>
+          <li class="nav-item"><a class="nav-link" href="/quarantine.html">Cách ly</a></li>
+        </ul>
+        <ul class="navbar-nav">
+          <li class="nav-item"><button type="button" class="theme-toggle" id="theme-toggle"></button></li>
+          <li class="nav-item"><button type="button" class="theme-toggle" id="motion-toggle"></button></li>
+          <li class="nav-item dropdown d-none" id="userDropdownContainer">
+            <a class="nav-link dropdown-toggle" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <span><span id="displayUsername"></span><span class="role" id="displayRole"></span></span>
+            </a>
+            <ul class="dropdown-menu">
+              <li><span class="dropdown-item-text muted" id="displayEmail"></span></li>
+              <li><hr class="dropdown-divider"></li>
+              <li id="adminMenuContainer" class="d-none"><button class="dropdown-item" type="button" onclick="showUserManagement()">Quản lý người dùng</button></li>
+              <li><button class="dropdown-item" type="button" onclick="logout()">Đăng xuất</button></li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <div class="band" data-field></div>
+  <main class="container">
+    <header class="page-head">
+      <h1>Báo cáo PDF</h1>
+      <p>Mỗi lần phân tích tạo một báo cáo. Báo cáo mới nhất nằm trên cùng.</p>
+    </header>
+    <section class="panel">
+      <div class="panel-head">
+        <h2 id="report-count">Danh sách</h2>
+        <input type="search" class="input" id="report-search" placeholder="Tìm theo tên file" aria-label="Tìm báo cáo" style="max-width: 280px">
+      </div>
+      <div class="table-wrap" id="pdf-list"><p class="empty">Đang tải...</p></div>
+    </section>
+  </main>
+
+  <footer>
+    <div class="container">
+      <span>&copy; 2025 BankSecure. Hệ thống phân tích mã độc.</span>
+      <span><a href="mailto:TranThaiNguyen@banksecure.com">TranThaiNguyen@banksecure.com</a>, <a href="tel:+840776801765">+84 077 680 1765</a>, 66 Nguyễn Huệ, Quận 1, TP.HCM</span>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="auth.js"></script>
+  <script>
+    const list = document.getElementById('pdf-list');
+    const search = document.getElementById('report-search');
+    let reports = [];
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const shown = reports.filter(r => r.filename.toLowerCase().includes(query));
+      document.getElementById('report-count').textContent = `${shown.length} báo cáo`;
+      if (!shown.length) {
+        list.innerHTML = `<p class="empty">${query ? 'Không có báo cáo nào khớp.' : 'Chưa có báo cáo. Phân tích một file để tạo báo cáo đầu tiên.'}</p>`;
+        return;
+      }
+      list.innerHTML = `<table class="data">
+        <thead><tr><th>Tên báo cáo</th><th>Thời gian tạo</th><th class="num">Dung lượng</th><th></th></tr></thead>
+        <tbody>${shown.map(r => `<tr>
+          <td class="name">${escapeHtml(r.filename)}</td>
+          <td class="nowrap">${formatDateTime(r.created)}</td>
+          <td class="num">${formatFileSize(r.size)}</td>
+          <td class="num"><a class="button button-small" href="/api/download-pdf/${encodeURIComponent(r.filename)}" download>Tải về</a></td>
+        </tr>`).join('')}</tbody></table>`;
+    }
+
+    async function loadReports() {
+      try {
+        reports = (await requestJson('/api/list-reports')).reports;
+        render();
+      } catch (error) {
+        list.innerHTML = `<p class="empty">Không tải được danh sách báo cáo: ${escapeHtml(error.message)}</p>`;
+      }
+    }
+
+    search.addEventListener('input', render);
+    loadReports();
+  </script>
+</body>
+</html>

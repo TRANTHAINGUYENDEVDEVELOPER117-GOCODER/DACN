@@ -1,0 +1,49 @@
+{% extends 'layout.html' %}
+{% block title %}Báo cáo PDF{% endblock %}
+{% block intro %}<p>Mỗi lần phân tích tạo một báo cáo. Báo cáo mới nhất nằm trên cùng.</p>{% endblock %}
+{% block content %}
+    <section class="panel">
+      <div class="panel-head filters">
+        <input type="search" class="input" id="report-search" placeholder="Tìm theo tên file" aria-label="Tìm báo cáo">
+        <span class="muted" id="report-count"></span>
+      </div>
+      <div class="table-wrap" id="pdf-list"><p class="empty">Đang tải...</p></div>
+    </section>
+{% endblock %}
+{% block scripts %}
+  <script nonce="{{ csp_nonce }}">
+    const list = document.getElementById('pdf-list');
+    const search = document.getElementById('report-search');
+    let reports = [];
+
+    function render() {
+      const query = search.value.trim().toLowerCase();
+      const shown = reports.filter(r => r.filename.toLowerCase().includes(query));
+      document.getElementById('report-count').textContent = `${shown.length} báo cáo`;
+      if (!shown.length) {
+        list.innerHTML = `<p class="empty">${query ? 'Không có báo cáo nào khớp.' : 'Chưa có báo cáo. Phân tích một file để tạo báo cáo đầu tiên.'}</p>`;
+        return;
+      }
+      list.innerHTML = `<table class="data">
+        <thead><tr><th>Tên báo cáo</th><th>Thời gian tạo</th><th class="num">Dung lượng</th><th></th></tr></thead>
+        <tbody>${shown.map(r => `<tr>
+          <td class="name">${escapeHtml(r.filename)}</td>
+          <td class="nowrap">${formatDateTime(r.created)}</td>
+          <td class="num">${formatFileSize(r.size)}</td>
+          <td class="num"><a class="button button-small" href="/api/download-pdf/${encodeURIComponent(r.filename)}" download>Tải về</a></td>
+        </tr>`).join('')}</tbody></table>`;
+    }
+
+    async function loadReports() {
+      try {
+        reports = (await requestJson('/api/list-reports?scope=mine')).reports;
+        render();
+      } catch (error) {
+        list.innerHTML = `<p class="empty">Không tải được danh sách báo cáo: ${escapeHtml(error.message)}</p>`;
+      }
+    }
+
+    search.addEventListener('input', render);
+    loadReports();
+  </script>
+{% endblock %}

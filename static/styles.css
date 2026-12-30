@@ -1,0 +1,773 @@
+/* Reset CSS */
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    line-height: 1.6;
+    color: #333;
+}
+
+/* Header styles */
+.site-main {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 20px;
+}
+
+/* Article styles */
+.entry-header {
+    margin-bottom: 30px;
+}
+
+.page-title {
+    font-size: 2.5em;
+    color: #2c3e50;
+    margin-bottom: 15px;
+}
+
+.entry-meta {
+    list-style: none;
+    display: flex;
+    gap: 20px;
+    color: #666;
+    font-size: 0.9em;
+}
+
+/* Content styles */
+.entry-content {
+    font-size: 1.1em;
+    line-height: 1.8;
+}
+
+.elementor-widget-container {
+    margin-bottom: 30px;
+}
+
+/* Headings */
+h1, h2, h3, h4, h5, h6 {
+    color: #2c3e50;
+    margin-bottom: 20px;
+}
+
+h4 {
+    font-size: 1.5em;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 10px;
+}
+
+/* Lists */
+ul {
+    list-style-position: inside;
+    margin-left: 20px;
+    margin-bottom: 20px;
+}
+
+li {
+    margin-bottom: 10px;
+}
+
+/* Links */
+a {
+    color: #3498db;
+    text-decoration: none;
+    transition: color 0.3s ease;
+}
+
+a:hover {
+    color: #2980b9;
+}
+
+/* Images */
+img {
+    max-width: 100%;
+    height: auto;
+    border-radius: 8px;
+    margin: 20px 0;
+}
+
+/* Form styles */
+.wpforms-container {
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+}
+
+.wpforms-field {
+    margin-bottom: 20px;
+}
+
+.wpforms-field-label {
+    display: block;
+    margin-bottom: 8px;
+    font-weight: 600;
+}
+
+.wpforms-field-large {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid #ddd;
+    border-radius: 5px;
+    font-size: 1em;
+}
+
+.wpforms-submit {
+    background: #3498db;
+    color: white;
+    padding: 12px 25px;
+    border: none;
+    border-radius: 5px;
+    cursor: pointer;
+    font-size: 1em;
+    transition: background 0.3s ease;
+}
+
+.wpforms-submit:hover {
+    background: #2980b9;
+}
+
+/* Footer styles */
+.ekit-template-content-footer {
+    background: #2c3e50;
+    color: white;
+    padding: 40px 0;
+    margin-top: 50px;
+}
+
+/* Responsive design */
+@media (max-width: 768px) {
+    .site-main {
+        padding: 10px;
+    }
+    
+    .page-title {
+        font-size: 2em;
+    }
+    
+    .entry-meta {
+        flex-direction: column;
+        gap: 10px;
+    }
+}
+
+/* Custom classes */
+.text-center {
+    text-align: center;
+}
+
+.mb-20 {
+    margin-bottom: 20px;
+}
+
+.mt-20 {
+    margin-top: 20px;
+}
+
+/* Button styles */
+.button {
+    display: inline-block;
+    padding: 10px 20px;
+    background: #3498db;
+    color: white;
+    border-radius: 5px;
+    text-decoration: none;
+    transition: background 0.3s ease;
+}
+
+.button:hover {
+    background: #2980b9;
+    color: white;
+}
+
+/* Contact button styles */
+#button-contact-vr {
+    position: fixed;
+    bottom: 20px;
+    right: 20px;
+    z-index: 1000;
+}
+
+.button-contact {
+    margin-bottom: 10px;
+}
+
+.phone-vr-circle-fill {
+    background: #3498db;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+}
+
+.phone-vr-img-circle img {
+    width: 30px;
+    height: 30px;
+    margin: 0;
+}
+
+/* Upload Area Styles */
+.upload-area {
+  border: 2px dashed #ccc;
+  border-radius: 8px;
+  padding: 40px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.3s ease;
+}
+
+.upload-area:hover {
+  border-color: #0d6efd;
+  background-color: #f8f9fa;
+}
+
+.upload-icon {
+  font-size: 48px;
+  color: #6c757d;
+  margin-bottom: 15px;
+}
+
+/* Console Log Styles */
+.console {
+  background-color: #1e1e1e;
+  color: #fff;
+  padding: 15px;
+  border-radius: 4px;
+  height: 300px;
+  overflow-y: auto;
+  font-family: monospace;
+}
+
+.log-entry {
+  margin-bottom: 5px;
+  font-size: 14px;
+}
+
+.timestamp {
+  color: #6c757d;
+}
+
+/* Threat Meter Styles */
+.threat-meter {
+  width: 200px;
+  height: 200px;
+  border-radius: 50%;
+  background: #f8f9fa;
+  position: relative;
+  margin: 0 auto;
+  border: 10px solid #e9ecef;
+}
+
+.threat-level {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  background: conic-gradient(
+    #28a745 0% 25%,
+    #ffc107 25% 50%,
+    #dc3545 50% 100%
+  );
+  clip-path: polygon(50% 50%, 50% 0%, 100% 0%, 100% 100%, 0% 100%, 0% 0%, 50% 0%);
+  transform: rotate(calc(var(--level) * 3.6deg));
+}
+
+.threat-score {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+  font-size: 36px;
+  font-weight: bold;
+}
+
+/* Card Hover Effects */
+.card {
+  transition: transform 0.3s ease, box-shadow 0.3s ease;
+}
+
+.card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 4px 15px rgba(0,0,0,0.1) !important;
+}
+
+/* Icon Wrapper */
+.icon-wrapper {
+  width: 80px;
+  height: 80px;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 50%;
+  background-color: #f8f9fa;
+}
+
+/* Navbar Brand */
+.navbar-brand {
+  font-weight: bold;
+  font-size: 1.4rem;
+}
+
+/* Footer Links */
+footer a {
+  text-decoration: none;
+  transition: opacity 0.3s ease;
+}
+
+footer a:hover {
+  opacity: 0.8;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+  .upload-area {
+    padding: 20px;
+  }
+  
+  .threat-meter {
+    width: 150px;
+    height: 150px;
+  }
+  
+  .threat-score {
+    font-size: 28px;
+  }
+}
+
+/* LicenseSoft Section Styles */
+.elementor-element-596cee25 {
+    background: linear-gradient(135deg, #2c3e50, #3498db);
+    color: white;
+    padding: 30px;
+    border-radius: 15px;
+    margin: 40px 0;
+    text-align: center;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.elementor-element-596cee25 .elementor-heading-title {
+    color: white;
+    font-size: 2em;
+    margin-bottom: 0;
+    border: none;
+}
+
+/* Company Info Section */
+.elementor-element-10696e1a {
+    background: #f8f9fa;
+    padding: 30px;
+    border-radius: 10px;
+    margin: 20px 0;
+}
+
+.elementor-element-725e7f11 p {
+    font-size: 1.1em;
+    line-height: 1.8;
+    color: #2c3e50;
+    margin-bottom: 20px;
+}
+
+/* Icon List Styles */
+.elementor-icon-list-items {
+    list-style: none;
+    padding: 0;
+    margin: 0;
+}
+
+.elementor-icon-list-item {
+    display: flex;
+    align-items: center;
+    margin-bottom: 15px;
+    padding: 10px;
+    background: white;
+    border-radius: 8px;
+    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    transition: transform 0.3s ease;
+}
+
+.elementor-icon-list-item:hover {
+    transform: translateX(10px);
+}
+
+.elementor-icon-list-icon {
+    margin-right: 15px;
+    color: #3498db;
+}
+
+.elementor-icon-list-text {
+    font-size: 1.1em;
+    color: #2c3e50;
+}
+
+/* Contact Form Styles */
+.elementor-element-3352364a {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+}
+
+.wpforms-form {
+    max-width: 800px;
+    margin: 0 auto;
+}
+
+.wpforms-field {
+    margin-bottom: 25px;
+}
+
+.wpforms-field-label {
+    color: #2c3e50;
+    font-weight: 600;
+    margin-bottom: 10px;
+}
+
+.wpforms-field-large {
+    width: 100%;
+    padding: 15px;
+    border: 2px solid #e9ecef;
+    border-radius: 8px;
+    font-size: 1.1em;
+    transition: border-color 0.3s ease;
+}
+
+.wpforms-field-large:focus {
+    border-color: #3498db;
+    outline: none;
+}
+
+.wpforms-submit {
+    background: #3498db;
+    color: white;
+    padding: 15px 30px;
+    border: none;
+    border-radius: 8px;
+    font-size: 1.2em;
+    font-weight: 600;
+    cursor: pointer;
+    transition: all 0.3s ease;
+    width: 100%;
+    margin-top: 20px;
+}
+
+.wpforms-submit:hover {
+    background: #2980b9;
+    transform: translateY(-2px);
+    box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+}
+
+/* Why Choose LicenseSoft Section */
+.elementor-element-37287afe .elementor-heading-title {
+    text-align: center;
+    color: #2c3e50;
+    font-size: 2em;
+    margin: 40px 0;
+    position: relative;
+}
+
+.elementor-element-37287afe .elementor-heading-title:after {
+    content: '';
+    display: block;
+    width: 100px;
+    height: 3px;
+    background: #3498db;
+    margin: 15px auto;
+}
+
+/* Feature Boxes */
+.elementor-element-5936e70b,
+.elementor-element-20db8ca,
+.elementor-element-7f2c3641 {
+    background: white;
+    padding: 30px;
+    border-radius: 10px;
+    box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    transition: transform 0.3s ease;
+    margin-bottom: 20px;
+}
+
+.elementor-element-5936e70b:hover,
+.elementor-element-20db8ca:hover,
+.elementor-element-7f2c3641:hover {
+    transform: translateY(-5px);
+}
+
+.elementor-element-2f0012c8 .elementor-heading-title,
+.elementor-element-33b685f7 .elementor-heading-title,
+.elementor-element-6adf0d4b .elementor-heading-title {
+    color: #2c3e50;
+    font-size: 1.5em;
+    margin-bottom: 15px;
+    border-bottom: 2px solid #3498db;
+    padding-bottom: 10px;
+}
+
+/* Responsive Adjustments */
+@media (max-width: 768px) {
+    .elementor-element-596cee25 {
+        padding: 20px;
+    }
+    
+    .elementor-element-596cee25 .elementor-heading-title {
+        font-size: 1.5em;
+    }
+    
+    .elementor-icon-list-item {
+        padding: 8px;
+    }
+    
+    .wpforms-field-large {
+        padding: 12px;
+    }
+    
+    .wpforms-submit {
+        padding: 12px 20px;
+        font-size: 1.1em;
+    }
+}
+
+/* Network Monitoring Button Styles */
+.network-monitor-btn {
+    display: block;
+    width: 100%;
+    background: white;
+    border: none;
+    border-radius: 10px;
+    padding: 2rem;
+    text-align: center;
+    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    transition: all 0.3s ease;
+    cursor: pointer;
+    text-decoration: none;
+    color: inherit;
+}
+
+.network-monitor-btn:hover {
+    transform: translateY(-5px);
+    box-shadow: 0 4px 15px rgba(0,0,0,0.15);
+    text-decoration: none;
+    color: inherit;
+}
+
+.network-monitor-btn .icon-wrapper {
+    width: 80px;
+    height: 80px;
+    margin: 0 auto 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 50%;
+    background-color: #f8f9fa;
+}
+
+.network-monitor-btn h4 {
+    color: #2c3e50;
+    font-size: 1.5em;
+    margin-bottom: 1rem;
+    border: none;
+}
+
+.network-monitor-btn p {
+    color: #666;
+    margin-bottom: 0;
+    font-size: 1.1em;
+    line-height: 1.6;
+}
+
+.network-monitor-btn .text-primary {
+    color: #3498db !important;
+} 
+
+
+  .analysis-steps {
+    border-radius: 8px;
+    overflow: hidden;
+  }
+
+  .step-item {
+    padding: 1rem;
+    border-left: 4px solid transparent;
+    transition: all 0.3s ease;
+    background-color: #f8f9fa;
+    margin-bottom: 0.5rem;
+    border-radius: 6px !important;
+  }
+
+  .step-item:hover {
+    background-color: #e9ecef;
+    transform: translateX(5px);
+    border-left: 4px solid #0d6efd;
+  }
+
+  .step-content {
+    display: flex;
+    align-items: center;
+    font-weight: 500;
+  }
+
+  .step-badge {
+    padding: 0.5rem 1rem;
+    border-radius: 20px;
+    font-weight: 500;
+    transition: all 0.3s ease;
+  }
+
+  .step-item.active {
+    background-color: #e3f2fd;
+    border-left: 4px solid #0d6efd;
+  }
+
+  .step-item.completed {
+    background-color: #d4edda;
+    border-left: 4px solid #28a745;
+  }
+
+  .step-item.completed .step-badge {
+    background-color: #28a745;
+  }
+
+  .step-item.error {
+    background-color: #f8d7da;
+    border-left: 4px solid #dc3545;
+  }
+
+  .step-item.error .step-badge {
+    background-color: #dc3545;
+  }
+
+  .card-header {
+    border-bottom: none;
+    padding: 1.25rem;
+  }
+
+  .card-header h4 {
+    font-weight: 600;
+    letter-spacing: 0.5px;
+  }
+
+  .card-body {
+    padding: 1.5rem;
+  }
+
+  .threat-meter-container {
+    position: relative;
+    width: 200px;
+    margin: 0 auto;
+    padding: 20px 0;
+  }
+
+  .threat-meter {
+    width: 100%;
+    height: 20px;
+    background: #e9ecef;
+    border-radius: 10px;
+    overflow: hidden;
+    position: relative;
+    box-shadow: inset 0 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .threat-level {
+    position: absolute;
+    top: 0;
+    left: 0;
+    height: 100%;
+    width: var(--level, 0%);
+    background: linear-gradient(90deg, #28a745, #ffc107, #dc3545);
+    transition: width 0.5s ease-in-out;
+    border-radius: 10px;
+  }
+
+  .threat-meter-labels {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 8px;
+    font-size: 0.8rem;
+    color: #6c757d;
+  }
+
+  .threat-score {
+    font-size: 2.5rem;
+    font-weight: 700;
+    margin: 1rem 0 0.5rem;
+    background: linear-gradient(45deg, #dc3545, #ff6b6b);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+  }
+
+  .threat-label {
+    font-size: 1.2rem;
+    font-weight: 600;
+    margin-bottom: 1rem;
+    color: #dc3545;
+  }
+
+  #threat-alert {
+    margin: 1rem 0;
+  }
+
+  #threat-alert .alert {
+    border-radius: 8px;
+    padding: 1rem;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+  }
+
+  #threat-description {
+    color: #6c757d;
+    line-height: 1.6;
+    margin-bottom: 1.5rem;
+  }
+
+  .download-report-btn {
+    padding: 0.8rem;
+    font-weight: 500;
+    border-width: 2px;
+    transition: all 0.3s ease;
+  }
+
+  .download-report-btn:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 8px rgba(0,0,0,0.1);
+  }
+
+  /* Trạng thái khác nhau cho threat level */
+  .threat-score.safe {
+    background: linear-gradient(45deg, #28a745, #34ce57);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .threat-score.warning {
+    background: linear-gradient(45deg, #ffc107, #ffb300);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .threat-score.danger {
+    background: linear-gradient(45deg, #dc3545, #ff6b6b);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+  }
+
+  .threat-label.safe {
+    color: #28a745;
+  }
+
+  .threat-label.warning {
+    color: #ffc107;
+  }
+
+  .threat-label.danger {
+    color: #dc3545;
+  }

@@ -1,0 +1,34 @@
+{% extends 'layout.html' %}
+{% block title %}Tổng quan{% endblock %}
+{% block intro %}<p>Tình hình 30 ngày gần nhất, so với 30 ngày trước đó.</p>{% endblock %}
+{% block content %}
+    <div class="panel totals" id="kpis"><p class="empty">Đang tải...</p></div>
+    {% include 'charts.html' %}
+    <section class="panel panel-gap">
+      <div class="panel-head"><h2>Hoạt động gần đây</h2><a href="/admin/audit">Xem nhật ký</a></div>
+      <div class="table-wrap" id="activity"><p class="empty">Đang tải...</p></div>
+    </section>
+{% endblock %}
+{% block scripts %}
+  <script src="/results.js"></script>
+  <script src="/overview.js"></script>
+  <script src="/audit.js"></script>
+  <script nonce="{{ csp_nonce }}">
+    function change([now, before]) {
+      if (now === before) return 'không đổi so với kỳ trước';
+      return `${now > before ? 'tăng' : 'giảm'} ${Math.abs(now - before)} so với kỳ trước`;
+    }
+    requestJson('/api/admin/overview').then(({ overview: o }) => {
+      $('kpis').innerHTML = [
+        [o.users_total, 'Người dùng', `${o.users_new[0]} tài khoản mới`],
+        [o.users_active[0], 'Người dùng đã đăng nhập', change(o.users_active)],
+        [o.analyses[0], 'Lượt phân tích', change(o.analyses)],
+        [o.failed_logins[0], 'Lần đăng nhập sai', change(o.failed_logins)],
+        [o.quarantined, 'File đang cách ly', `trên tổng ${o.analyses_total} lượt phân tích`]
+      ].map(([value, name, note]) => `<div><strong>${value}</strong><span>${name}</span><small>${note}</small></div>`).join('');
+    }).catch(error => { $('kpis').innerHTML = `<p class="empty">Không tải được số liệu: ${escapeHtml(error.message)}</p>`; });
+    requestJson('/api/analysis/logs').then(({ logs }) => renderCharts(logs)).catch(error => showToast(error.message, 'error'));
+    requestJson('/api/audit-logs?limit=8').then(({ logs }) => { $('activity').innerHTML = auditTable(logs); })
+      .catch(error => { $('activity').innerHTML = `<p class="empty">${escapeHtml(error.message)}</p>`; });
+  </script>
+{% endblock %}

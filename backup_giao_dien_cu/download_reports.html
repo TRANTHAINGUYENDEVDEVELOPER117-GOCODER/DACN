@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Báo Cáo PDF - BankSecure</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&family=Fira+Code:wght@400;500&display=swap" rel="stylesheet">
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        
+        body {
+            font-family: 'Rajdhani', sans-serif;
+            min-height: 100vh;
+            background: linear-gradient(135deg, #0a0a1a 0%, #1a1a2e 50%, #16213e 100%);
+            color: #fff;
+            padding: 30px 15px;
+        }
+        
+        body::before {
+            content: '';
+            position: fixed;
+            top: 0; left: 0;
+            width: 100%; height: 100%;
+            background-image: 
+                linear-gradient(rgba(102, 126, 234, 0.03) 1px, transparent 1px),
+                linear-gradient(90deg, rgba(102, 126, 234, 0.03) 1px, transparent 1px);
+            background-size: 50px 50px;
+            pointer-events: none;
+            z-index: 0;
+        }
+        
+        .container { position: relative; z-index: 1; max-width: 1000px; }
+        
+        /* Header */
+        .page-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding: 30px;
+            background: rgba(102, 126, 234, 0.1);
+            border: 1px solid rgba(102, 126, 234, 0.2);
+            border-radius: 20px;
+        }
+        
+        .header-icon {
+            width: 80px;
+            height: 80px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 2.5rem;
+            color: #fff;
+            margin-bottom: 20px;
+            box-shadow: 0 15px 35px rgba(102, 126, 234, 0.3);
+            animation: bounce 2s infinite;
+        }
+        
+        @keyframes bounce {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+        
+        .page-header h1 {
+            font-family: 'Orbitron', sans-serif;
+            font-size: 2.2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .page-header p {
+            color: rgba(255, 255, 255, 0.6);
+            font-size: 1.1rem;
+        }
+        
+        /* Main Card */
+        .main-card {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 20px;
+            overflow: hidden;
+        }
+        
+        .card-header-cyber {
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.2) 0%, rgba(118, 75, 162, 0.2) 100%);
+            padding: 25px 30px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .card-header-cyber .header-icon-sm {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.3rem;
+        }
+        
+        .card-header-cyber h3 {
+            font-family: 'Orbitron', sans-serif;
+            margin: 0;
+            font-size: 1.3rem;
+        }
+        
+        .card-body-cyber {
+            padding: 30px;
+        }
+        
+        /* Info Alert */
+        .alert-cyber {
+            background: rgba(0, 255, 136, 0.1);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 25px;
+        }
+        
+        .alert-cyber h5 {
+            color: #00ff88;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alert-cyber ol {
+            margin: 0;
+            padding-left: 20px;
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .alert-cyber li {
+            margin-bottom: 5px;
+        }
+        
+        .alert-cyber strong {
+            color: #00ff88;
+        }
+        
+        /* Report List */
+        .report-list {
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .report-item {
+            background: rgba(255, 255, 255, 0.02);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s ease;
+            gap: 20px;
+        }
+        
+        .report-item:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: rgba(102, 126, 234, 0.3);
+            transform: translateX(5px);
+        }
+        
+        .report-info {
+            flex: 1;
+        }
+        
+        .report-title {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 10px;
+        }
+        
+        .pdf-icon {
+            width: 50px;
+            height: 50px;
+            background: linear-gradient(135deg, rgba(255, 65, 108, 0.2) 0%, rgba(255, 75, 43, 0.2) 100%);
+            border: 2px solid rgba(255, 65, 108, 0.3);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            color: #ff416c;
+        }
+        
+        .report-name {
+            font-family: 'Fira Code', monospace;
+            font-size: 1rem;
+            color: #667eea;
+        }
+        
+        .report-meta {
+            display: flex;
+            gap: 20px;
+            color: rgba(255, 255, 255, 0.5);
+            font-size: 0.9rem;
+        }
+        
+        .report-meta i {
+            color: #667eea;
+            margin-right: 5px;
+        }
+        
+        .btn-download {
+            padding: 14px 28px;
+            background: linear-gradient(135deg, #00ff88 0%, #00cc66 100%);
+            border: none;
+            border-radius: 12px;
+            color: #000;
+            font-size: 1rem;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            white-space: nowrap;
+        }
+        
+        .btn-download:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 15px 30px rgba(0, 255, 136, 0.3);
+        }
+        
+        /* Action Buttons */
+        .action-bar {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+        }
+        
+        .btn-cyber {
+            padding: 12px 20px;
+            border-radius: 10px;
+            font-weight: 600;
+            font-size: 0.95rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            border: none;
+        }
+        
+        .btn-cyber-outline {
+            background: transparent;
+            border: 2px solid rgba(102, 126, 234, 0.5);
+            color: #667eea;
+        }
+        
+        .btn-cyber-outline:hover {
+            background: rgba(102, 126, 234, 0.1);
+            border-color: #667eea;
+        }
+        
+        .btn-cyber-home {
+            background: transparent;
+            border: 2px solid rgba(255, 255, 255, 0.2);
+            color: rgba(255, 255, 255, 0.7);
+        }
+        
+        .btn-cyber-home:hover {
+            border-color: rgba(255, 255, 255, 0.4);
+            color: #fff;
+        }
+        
+        .btn-cyber-success {
+            background: transparent;
+            border: 2px solid rgba(0, 255, 136, 0.5);
+            color: #00ff88;
+        }
+        
+        .btn-cyber-success:hover {
+            background: rgba(0, 255, 136, 0.1);
+            border-color: #00ff88;
+        }
+        
+        .btn-cyber-danger {
+            background: linear-gradient(135deg, #ff416c 0%, #ff4b2b 100%);
+            color: #fff;
+        }
+        
+        .btn-cyber-danger:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 10px 25px rgba(255, 65, 108, 0.3);
+        }
+        
+        /* Empty State */
+        .empty-state {
+            text-align: center;
+            padding: 60px 30px;
+            color: rgba(255, 255, 255, 0.5);
+        }
+        
+        .empty-state i {
+            font-size: 4rem;
+            margin-bottom: 20px;
+            color: rgba(102, 126, 234, 0.3);
+        }
+        
+        .empty-state h4 {
+            color: rgba(255, 255, 255, 0.7);
+            margin-bottom: 10px;
+        }
+        
+        /* Loading */
+        .loading-state {
+            text-align: center;
+            padding: 60px;
+        }
+        
+        .spinner-cyber {
+            width: 50px;
+            height: 50px;
+            border: 3px solid rgba(102, 126, 234, 0.2);
+            border-top-color: #667eea;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin: 0 auto 20px;
+        }
+        
+        @keyframes spin { to { transform: rotate(360deg); } }
+        
+        /* Notification */
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            background: rgba(26, 26, 46, 0.95);
+            border: 1px solid rgba(0, 255, 136, 0.3);
+            border-radius: 12px;
+            padding: 20px 25px;
+            color: #fff;
+            z-index: 9999;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            animation: slideIn 0.3s ease;
+            max-width: 400px;
+        }
+        
+        .notification.success { border-color: rgba(0, 255, 136, 0.5); }
+        .notification.success i { color: #00ff88; }
+        
+        @keyframes slideIn {
+            from { transform: translateX(100%); opacity: 0; }
+            to { transform: translateX(0); opacity: 1; }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="page-header">
+            <div class="header-icon">
+                <i class="fas fa-file-pdf"></i>
+            </div>
+            <h1>Tải Báo Cáo PDF</h1>
+            <p>Download báo cáo phân tích mã độc về máy tính của bạn</p>
+        </div>
+
+        <!-- Main Card -->
+        <div class="main-card">
+            <div class="card-header-cyber">
+                <div class="header-icon-sm">
+                    <i class="fas fa-download"></i>
+                </div>
+                <h3>Danh Sách Báo Cáo</h3>
+            </div>
+            <div class="card-body-cyber">
+                <!-- Info Alert -->
+                <div class="alert-cyber">
+                    <h5><i class="fas fa-lightbulb"></i> Hướng dẫn</h5>
+                    <ol>
+                        <li>Chọn báo cáo cần tải từ danh sách bên dưới</li>
+                        <li>Click nút <strong>"Tải Về"</strong> để download về thư mục <strong>Downloads</strong></li>
+                        <li>File PDF sẽ tự động mở bằng ứng dụng đọc PDF trên máy</li>
+                    </ol>
+                </div>
+                
+                <!-- Report List -->
+                <div id="pdf-list" class="report-list">
+                    <div class="loading-state">
+                        <div class="spinner-cyber"></div>
+                        <p>Đang tải danh sách báo cáo...</p>
+                    </div>
+                </div>
+                
+                <!-- Action Buttons -->
+                <div class="action-bar">
+                    <button class="btn-cyber btn-cyber-outline" onclick="loadPDFList()">
+                        <i class="fas fa-sync-alt"></i> Làm Mới
+                    </button>
+                    <button class="btn-cyber btn-cyber-home" onclick="window.location.href='/'">
+                        <i class="fas fa-home"></i> Trang Chủ
+                    </button>
+                    <button class="btn-cyber btn-cyber-success" onclick="openDownloadsFolder()">
+                        <i class="fas fa-folder-open"></i> Mở Downloads
+                    </button>
+                    <button class="btn-cyber btn-cyber-danger" onclick="logout()">
+                        <i class="fas fa-sign-out-alt"></i> Đăng Xuất
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let reports = [];
+        
+        function checkAuth() {
+            fetch('/api/check-auth', { method: 'GET', credentials: 'include' })
+            .then(r => r.json())
+            .then(data => { if (!data.authenticated) window.location.href = '/login.html'; })
+            .catch(() => window.location.href = '/login.html');
+        }
+        
+        function logout() {
+            fetch('/api/logout', { method: 'POST', credentials: 'include' })
+            .then(() => window.location.href = '/login.html');
+        }
+        
+        async function loadPDFList() {
+            const listContainer = document.getElementById('pdf-list');
+            listContainer.innerHTML = `<div class="loading-state"><div class="spinner-cyber"></div><p>Đang tải...</p></div>`;
+            
+            try {
+                const response = await fetch('/api/list-reports', { credentials: 'include' });
+                if (!response.ok) throw new Error('Không thể tải danh sách');
+                
+                const data = await response.json();
+                reports = data.reports || [];
+                
+                if (reports.length === 0) {
+                    listContainer.innerHTML = `
+                        <div class="empty-state">
+                            <i class="fas fa-file-pdf"></i>
+                            <h4>Chưa có báo cáo nào</h4>
+                            <p>Hãy phân tích một file để tạo báo cáo PDF đầu tiên.</p>
+                        </div>
+                    `;
+                    return;
+                }
+                
+                listContainer.innerHTML = reports.map((report, index) => `
+                    <div class="report-item">
+                        <div class="report-info">
+                            <div class="report-title">
+                                <div class="pdf-icon"><i class="fas fa-file-pdf"></i></div>
+                                <div>
+                                    <h5 style="margin:0;color:#fff;">Báo cáo #${index + 1}</h5>
+                                    <span class="report-name">${report.filename}</span>
+                                </div>
+                            </div>
+                            <div class="report-meta">
+                                <span><i class="fas fa-clock"></i>${new Date(report.created).toLocaleString('vi-VN')}</span>
+                                <span><i class="fas fa-hdd"></i>${formatFileSize(report.size)}</span>
+                            </div>
+                        </div>
+                        <button class="btn-download" onclick="downloadPDF('${report.filename}')">
+                            <i class="fas fa-download"></i> Tải Về
+                        </button>
+                    </div>
+                `).join('');
+                
+            } catch (error) {
+                listContainer.innerHTML = `<div class="empty-state"><i class="fas fa-exclamation-triangle"></i><h4>Lỗi tải dữ liệu</h4><p>${error.message}</p></div>`;
+            }
+        }
+        
+        function downloadPDF(filename) {
+            showNotification('Đang tải báo cáo...', 'info');
+            
+            const a = document.createElement('a');
+            a.href = `/api/download-pdf/${filename}`;
+            a.download = filename;
+            a.style.display = 'none';
+            document.body.appendChild(a);
+            a.click();
+            
+            setTimeout(() => {
+                document.body.removeChild(a);
+                showNotification(`✅ Tải thành công!\n📁 ${filename}`, 'success', 5000);
+            }, 1000);
+        }
+        
+        function openDownloadsFolder() {
+            alert('💡 Mở thư mục Downloads:\n\n1. Nhấn Windows + E\n2. Click "Downloads" ở sidebar\n3. Tìm file báo cáo PDF');
+        }
+        
+        function showNotification(message, type = 'info', duration = 3000) {
+            const existing = document.querySelector('.notification');
+            if (existing) existing.remove();
+            
+            const div = document.createElement('div');
+            div.className = `notification ${type}`;
+            div.innerHTML = `<i class="fas fa-${type === 'success' ? 'check-circle' : 'info-circle'} fa-2x"></i><span style="white-space:pre-line;">${message}</span>`;
+            document.body.appendChild(div);
+            
+            if (duration > 0) setTimeout(() => div.remove(), duration);
+            return div;
+        }
+        
+        function formatFileSize(bytes) {
+            if (!bytes) return '0 Bytes';
+            const k = 1024, sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return Math.round(bytes / Math.pow(k, i) * 100) / 100 + ' ' + sizes[i];
+        }
+        
+        document.addEventListener('DOMContentLoaded', () => { checkAuth(); loadPDFList(); });
+    </script>
+</body>
+</html>

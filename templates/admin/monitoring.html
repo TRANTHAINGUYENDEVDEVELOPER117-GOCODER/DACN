@@ -1,0 +1,26 @@
+{% extends 'layout.html' %}
+{% block title %}Giám sát{% endblock %}
+{% block intro %}<p>Tình trạng máy chủ, dịch vụ và hàng đợi phân tích. Tự làm mới mỗi 10 giây.</p>{% endblock %}
+{% block content %}
+    <section class="panel health" id="health" role="status"><p class="empty">Đang tải...</p></section>
+    <div class="panel totals panel-gap" id="meters"></div>
+    <div class="columns">
+      <div>
+        <section class="panel"><div class="panel-head"><h2>ClamAV</h2><span id="clamav-state"></span></div><div class="panel-body" id="clamav"></div></section>
+        <section class="panel"><div class="panel-head"><h2>Hàng đợi</h2></div><div class="panel-body" id="queue"></div></section>
+        <section class="panel"><div class="panel-head"><h2>Worker</h2></div><div class="table-wrap" id="workers"></div></section>
+      </div>
+      <div>
+        <section class="panel"><div class="panel-head"><h2>Dịch vụ</h2></div><div class="table-wrap" id="services"></div></section>
+      </div>
+    </div>
+    <section class="panel panel-gap">
+      <div class="panel-head"><h2>Độ trễ API</h2><span class="muted" id="latency-now"></span></div>
+      <div class="panel-body" id="latency"></div>
+    </section>
+    <section class="panel panel-gap"><div class="panel-head"><h2>Lượt phân tích bị lỗi</h2></div><div class="table-wrap" id="failures"></div></section>
+    <section class="panel panel-gap"><div class="panel-head"><h2>Sự kiện hệ thống</h2></div><div class="table-wrap" id="events"></div></section>
+{% endblock %}
+{% block scripts %}
+  <script src="/monitoring.js"></script>
+{% endblock %}

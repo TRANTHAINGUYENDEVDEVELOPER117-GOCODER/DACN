@@ -1,0 +1,9 @@
+{% extends 'layout.html' %}
+{% block title %}Lịch sử phân tích{% endblock %}
+{% block intro %}<p>Bấm vào tên file để xem lại kết quả chi tiết.</p>{% endblock %}
+{% block head_actions %}<a class="button button-primary d-lg-none" href="/scan">Phân tích file mới</a>{% endblock %}
+{% block content %}{% include 'history_table.html' %}{% endblock %}
+{% block scripts %}
+  <script src="/results.js"></script>
+  <script src="/history.js"></script>
+{% endblock %}

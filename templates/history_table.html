@@ -1,0 +1,19 @@
+<section class="panel">
+      <div class="panel-head filters">
+        <input type="search" class="input" id="search" placeholder="Tên file{{ ', người dùng' if portal == 'admin' }} hoặc SHA-256" aria-label="Tìm lượt phân tích">
+        <select class="input" id="verdict" aria-label="Lọc theo đánh giá"><option value="">Mọi đánh giá</option></select>
+        <select class="input" id="period" aria-label="Lọc theo thời gian">
+          <option value="">Mọi thời gian</option><option value="7">7 ngày qua</option><option value="30">30 ngày qua</option><option value="90">90 ngày qua</option>
+        </select>
+        {% if portal == 'user' and session.role == 'analyst' %}
+        <select class="input" id="scope" aria-label="Phạm vi"><option value="mine">Của tôi</option><option value="all">Của mọi người</option></select>
+        {% endif %}
+        <span class="muted" id="count"></span>
+      </div>
+      <div class="table-wrap" id="history-list"><p class="empty">Đang tải...</p></div>
+      <div class="pager d-none" id="pager">
+        <button type="button" class="button button-small" data-step="-1">Trang trước</button>
+        <span class="muted" id="page-info"></span>
+        <button type="button" class="button button-small" data-step="1">Trang sau</button>
+      </div>
+    </section>

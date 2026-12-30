@@ -1,0 +1,8 @@
+{% extends 'layout.html' %}
+{% block title %}Lượt phân tích{% endblock %}
+{% block intro %}<p>Mọi lượt phân tích trên hệ thống, gồm cả của tài khoản đã xóa.</p>{% endblock %}
+{% block content %}{% include 'history_table.html' %}{% endblock %}
+{% block scripts %}
+  <script src="/results.js"></script>
+  <script src="/history.js"></script>
+{% endblock %}

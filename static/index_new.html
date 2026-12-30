@@ -1,0 +1,701 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>BankSecure - Malware Analysis System</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <link rel="stylesheet" href="styles_new.css">
+</head>
+<body>
+  <!-- Navigation -->
+  <nav class="navbar navbar-expand-lg navbar-dark bg-gradient sticky-top">
+    <div class="container-fluid px-4">
+      <a class="navbar-brand d-flex align-items-center" href="/">
+        <div class="brand-icon me-2">
+          <i class="fas fa-shield-virus"></i>
+        </div>
+        <div>
+          <div class="brand-name">BankSecure</div>
+          <div class="brand-subtitle">Malware Analysis Platform</div>
+        </div>
+      </a>
+      <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav">
+        <span class="navbar-toggler-icon"></span>
+      </button>
+      <div class="collapse navbar-collapse" id="navbarNav">
+        <ul class="navbar-nav me-auto">
+          <li class="nav-item">
+            <a class="nav-link" href="#dashboard"><i class="fas fa-chart-line me-1"></i> Dashboard</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="#upload"><i class="fas fa-upload me-1"></i> Upload</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/download_reports.html"><i class="fas fa-file-pdf me-1"></i> Reports</a>
+          </li>
+          <li class="nav-item">
+            <a class="nav-link" href="/quarantine.html"><i class="fas fa-biohazard me-1"></i> Quarantine</a>
+          </li>
+        </ul>
+        
+        <!-- User Authentication Section -->
+        <ul class="navbar-nav" id="authSection">
+          <!-- Hiển thị khi CHƯA đăng nhập -->
+          <li class="nav-item d-none" id="loginBtn">
+            <a class="nav-link btn btn-outline-light btn-sm me-2" href="/login.html">
+              <i class="fas fa-sign-in-alt me-1"></i> Đăng nhập
+            </a>
+          </li>
+          <li class="nav-item d-none" id="registerBtn">
+            <a class="nav-link btn btn-primary btn-sm" href="/register.html">
+              <i class="fas fa-user-plus me-1"></i> Đăng ký
+            </a>
+          </li>
+          
+          <!-- Hiển thị khi ĐÃ đăng nhập -->
+          <li class="nav-item dropdown d-none" id="userDropdownContainer">
+            <a class="nav-link dropdown-toggle d-flex align-items-center" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+              <div class="user-avatar me-2">
+                <i class="fas fa-user-circle fa-lg"></i>
+              </div>
+              <div class="user-info-text">
+                <span class="d-block" id="displayUsername">User</span>
+                <small class="text-muted" id="displayRole">Role</small>
+              </div>
+            </a>
+            <ul class="dropdown-menu dropdown-menu-end shadow-lg" aria-labelledby="userDropdown">
+              <li>
+                <div class="dropdown-header">
+                  <div class="d-flex align-items-center">
+                    <div class="user-avatar-lg me-3">
+                      <i class="fas fa-user-circle fa-3x text-primary"></i>
+                    </div>
+                    <div>
+                      <strong id="displayUsernameHeader">Username</strong>
+                      <div class="text-muted small" id="displayEmail">email@example.com</div>
+                      <span class="badge mt-1" id="displayRoleBadge">Role</span>
+                    </div>
+                  </div>
+                </div>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item" href="/download_reports.html">
+                  <i class="fas fa-file-pdf me-2 text-danger"></i>Xem báo cáo PDF
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="/quarantine.html">
+                  <i class="fas fa-biohazard me-2 text-warning"></i>Quản lý cách ly
+                </a>
+              </li>
+              <li id="adminMenuContainer" class="d-none">
+                <hr class="dropdown-divider">
+                <a class="dropdown-item" href="#" onclick="showUserManagement()">
+                  <i class="fas fa-users-cog me-2 text-info"></i>Quản lý người dùng
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item text-danger" href="#" onclick="logout()">
+                  <i class="fas fa-sign-out-alt me-2"></i>Đăng xuất
+                </a>
+              </li>
+            </ul>
+          </li>
+        </ul>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Main Content -->
+  <div class="container-fluid px-4 py-4">
+    
+    <!-- Upload Section -->
+    <section id="upload-section" class="mb-4">
+      <div class="row">
+        <div class="col-12">
+          <div class="card upload-card shadow-lg">
+            <div class="card-body">
+              <div class="upload-area" id="upload-area">
+                <div class="upload-icon-wrapper">
+                  <i class="fas fa-cloud-upload-alt"></i>
+                </div>
+                <h4 class="mt-3">Drag & Drop File Here</h4>
+                <p class="text-muted">or click to browse</p>
+                <p class="text-muted small">Supported: .exe, .dll, .pdf, .doc, .docx, .xls, .xlsx, .js, .vbs, .txt, .zip</p>
+                <input type="file" id="file-input" class="d-none">
+                <button class="btn btn-primary btn-lg mt-3" id="browse-btn">
+                  <i class="fas fa-folder-open me-2"></i>Choose File
+                </button>
+              </div>
+              
+              <div class="selected-file-info d-none" id="selected-file-info">
+                <div class="row align-items-center">
+                  <div class="col-md-8">
+                    <div class="file-info-card">
+                      <div class="file-icon">
+                        <i class="fas fa-file-alt"></i>
+                      </div>
+                      <div class="file-details">
+                        <h5 id="file-name-display">filename.exe</h5>
+                        <p class="mb-0 text-muted">
+                          <span id="file-size-display">1.2 MB</span> • 
+                          <span id="file-type-display">Executable</span>
+                        </p>
+                      </div>
+                      <button class="btn btn-sm btn-outline-danger" id="remove-file-btn">
+                        <i class="fas fa-times"></i>
+                      </button>
+                    </div>
+                  </div>
+                  <div class="col-md-4 text-end">
+                    <button class="btn btn-success btn-lg w-100" id="analyze-btn">
+                      <i class="fas fa-microscope me-2"></i>Start Analysis
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Analysis Progress Section -->
+    <section id="analysis-progress-section" class="mb-4 d-none">
+      <div class="card shadow">
+        <div class="card-header bg-primary text-white">
+          <h4 class="mb-0"><i class="fas fa-cogs me-2"></i>Analysis in Progress</h4>
+        </div>
+        <div class="card-body">
+          <div class="progress mb-3" style="height: 30px;">
+            <div class="progress-bar progress-bar-striped progress-bar-animated" id="progress-bar" 
+                 role="progressbar" style="width: 0%">0%</div>
+          </div>
+          
+          <div class="row">
+            <div class="col-md-6">
+              <div class="analysis-steps-card">
+                <h5><i class="fas fa-tasks me-2"></i>Analysis Steps</h5>
+                <div id="analysis-steps-container">
+                  <div class="analysis-step" data-step="static">
+                    <div class="step-icon"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="step-info">
+                      <div class="step-name">Static Analysis</div>
+                      <div class="step-status">Pending</div>
+                    </div>
+                  </div>
+                  <div class="analysis-step" data-step="virustotal">
+                    <div class="step-icon"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="step-info">
+                      <div class="step-name">VirusTotal Scan</div>
+                      <div class="step-status">Pending</div>
+                    </div>
+                  </div>
+                  <div class="analysis-step" data-step="ioc">
+                    <div class="step-icon"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="step-info">
+                      <div class="step-name">IOC Extraction</div>
+                      <div class="step-status">Pending</div>
+                    </div>
+                  </div>
+                  <div class="analysis-step" data-step="sandbox">
+                    <div class="step-icon"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="step-info">
+                      <div class="step-name">Sandbox Analysis</div>
+                      <div class="step-status">Pending</div>
+                    </div>
+                  </div>
+                  <div class="analysis-step" data-step="report">
+                    <div class="step-icon"><i class="fas fa-hourglass-half"></i></div>
+                    <div class="step-info">
+                      <div class="step-name">Generate Report</div>
+                      <div class="step-status">Pending</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+            
+            <div class="col-md-6">
+              <div class="console-card">
+                <h5><i class="fas fa-terminal me-2"></i>Live Console</h5>
+                <div class="console-output" id="console-output">
+                  <div class="console-line">
+                    <span class="console-timestamp">[00:00:00]</span>
+                    <span class="console-text">System initialized...</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Results Section -->
+    <section id="results-section" class="d-none">
+      
+      <!-- Overview Cards -->
+      <div class="row mb-4">
+        <div class="col-lg-3 col-md-6 mb-3">
+          <div class="metric-card shadow-sm">
+            <div class="metric-icon threat-level">
+              <i class="fas fa-exclamation-triangle"></i>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">Threat Level</div>
+              <div class="metric-value" id="metric-threat-level">0%</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+          <div class="metric-card shadow-sm">
+            <div class="metric-icon virustotal">
+              <i class="fas fa-virus-slash"></i>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">VirusTotal</div>
+              <div class="metric-value" id="metric-virustotal">0/70</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+          <div class="metric-card shadow-sm">
+            <div class="metric-icon iocs">
+              <i class="fas fa-fingerprint"></i>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">IOCs Found</div>
+              <div class="metric-value" id="metric-iocs">0</div>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-3 col-md-6 mb-3">
+          <div class="metric-card shadow-sm">
+            <div class="metric-icon status">
+              <i class="fas fa-shield-alt"></i>
+            </div>
+            <div class="metric-info">
+              <div class="metric-label">Status</div>
+              <div class="metric-value" id="metric-status">Safe</div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Threat Visualization -->
+      <div class="row mb-4">
+        <div class="col-lg-4 mb-3">
+          <div class="card threat-meter-card shadow">
+            <div class="card-header">
+              <h5 class="mb-0"><i class="fas fa-tachometer-alt me-2"></i>Threat Score</h5>
+            </div>
+            <div class="card-body text-center">
+              <div class="threat-gauge">
+                <svg viewBox="0 0 200 120" class="gauge-svg">
+                  <path class="gauge-bg" d="M 20 100 A 80 80 0 0 1 180 100" stroke="#e9ecef" stroke-width="20" fill="none"/>
+                  <path class="gauge-fill" id="gauge-fill" d="M 20 100 A 80 80 0 0 1 180 100" stroke="url(#gaugeGradient)" stroke-width="20" fill="none"/>
+                  <defs>
+                    <linearGradient id="gaugeGradient" x1="0%" y1="0%" x2="100%" y2="0%">
+                      <stop offset="0%" style="stop-color:#28a745"/>
+                      <stop offset="50%" style="stop-color:#ffc107"/>
+                      <stop offset="100%" style="stop-color:#dc3545"/>
+                    </linearGradient>
+                  </defs>
+                </svg>
+                <div class="gauge-value">
+                  <div class="gauge-number" id="gauge-number">0</div>
+                  <div class="gauge-label" id="gauge-label">SAFE</div>
+                </div>
+              </div>
+              
+              <div class="alert mt-3" id="threat-alert" role="alert">
+                <i class="fas fa-info-circle me-2"></i>
+                <span id="threat-message">No threats detected</span>
+              </div>
+              
+              <button class="btn btn-outline-primary w-100 mt-2" id="download-pdf-btn">
+                <i class="fas fa-file-pdf me-2"></i>Download PDF Report
+              </button>
+            </div>
+          </div>
+        </div>
+        
+        <div class="col-lg-8 mb-3">
+          <div class="card shadow">
+            <div class="card-header">
+              <h5 class="mb-0"><i class="fas fa-file-alt me-2"></i>File Information</h5>
+            </div>
+            <div class="card-body">
+              <div class="row">
+                <div class="col-md-6">
+                  <table class="table table-sm table-borderless">
+                    <tr>
+                      <th width="40%">File Name:</th>
+                      <td id="result-filename">-</td>
+                    </tr>
+                    <tr>
+                      <th>File Size:</th>
+                      <td id="result-filesize">-</td>
+                    </tr>
+                    <tr>
+                      <th>File Type:</th>
+                      <td id="result-filetype">-</td>
+                    </tr>
+                    <tr>
+                      <th>Upload Time:</th>
+                      <td id="result-uploadtime">-</td>
+                    </tr>
+                  </table>
+                </div>
+                <div class="col-md-6">
+                  <table class="table table-sm table-borderless">
+                    <tr>
+                      <th width="40%">MD5:</th>
+                      <td><code id="result-md5">-</code></td>
+                    </tr>
+                    <tr>
+                      <th>SHA1:</th>
+                      <td><code id="result-sha1">-</code></td>
+                    </tr>
+                    <tr>
+                      <th>SHA256:</th>
+                      <td><code id="result-sha256">-</code></td>
+                    </tr>
+                    <tr>
+                      <th>Quarantined:</th>
+                      <td><span id="result-quarantine" class="badge bg-secondary">No</span></td>
+                    </tr>
+                  </table>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detailed Analysis Tabs -->
+      <div class="row mb-4">
+        <div class="col-12">
+          <div class="card shadow">
+            <div class="card-header">
+              <ul class="nav nav-tabs card-header-tabs" id="analysisTab" role="tablist">
+                <li class="nav-item">
+                  <button class="nav-link active" data-bs-toggle="tab" data-bs-target="#virustotal-tab">
+                    <i class="fas fa-virus me-2"></i>VirusTotal
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#ioc-tab">
+                    <i class="fas fa-fingerprint me-2"></i>IOCs
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#sandbox-tab">
+                    <i class="fas fa-cube me-2"></i>Sandbox
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#network-tab">
+                    <i class="fas fa-network-wired me-2"></i>Network
+                  </button>
+                </li>
+                <li class="nav-item">
+                  <button class="nav-link" data-bs-toggle="tab" data-bs-target="#threats-tab">
+                    <i class="fas fa-skull-crossbones me-2"></i>Threats
+                  </button>
+                </li>
+              </ul>
+            </div>
+            <div class="card-body">
+              <div class="tab-content">
+                
+                <!-- VirusTotal Tab -->
+                <div class="tab-pane fade show active" id="virustotal-tab">
+                  <div id="virustotal-content">
+                    <div class="row mb-4">
+                      <div class="col-md-4">
+                        <div class="vt-stat-card">
+                          <div class="vt-stat-value text-danger" id="vt-malicious">0</div>
+                          <div class="vt-stat-label">Malicious</div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="vt-stat-card">
+                          <div class="vt-stat-value text-warning" id="vt-suspicious">0</div>
+                          <div class="vt-stat-label">Suspicious</div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="vt-stat-card">
+                          <div class="vt-stat-value text-success" id="vt-clean">0</div>
+                          <div class="vt-stat-label">Clean</div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <h6 class="mb-3">Detection Results:</h6>
+                    <div class="table-responsive">
+                      <table class="table table-sm table-hover" id="vt-detections-table">
+                        <thead>
+                          <tr>
+                            <th>Engine</th>
+                            <th>Result</th>
+                            <th>Category</th>
+                            <th>Version</th>
+                          </tr>
+                        </thead>
+                        <tbody id="vt-detections-body">
+                          <tr>
+                            <td colspan="4" class="text-center text-muted">No data available</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- IOC Tab -->
+                <div class="tab-pane fade" id="ioc-tab">
+                  <div id="ioc-content">
+                    <div class="row mb-3">
+                      <div class="col-md-3">
+                        <div class="ioc-stat">
+                          <i class="fas fa-map-marker-alt text-primary"></i>
+                          <div class="ioc-stat-value" id="ioc-ips">0</div>
+                          <div class="ioc-stat-label">IP Addresses</div>
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <div class="ioc-stat">
+                          <i class="fas fa-globe text-info"></i>
+                          <div class="ioc-stat-value" id="ioc-domains">0</div>
+                          <div class="ioc-stat-label">Domains</div>
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <div class="ioc-stat">
+                          <i class="fas fa-bitcoin text-warning"></i>
+                          <div class="ioc-stat-value" id="ioc-wallets">0</div>
+                          <div class="ioc-stat-label">Crypto Wallets</div>
+                        </div>
+                      </div>
+                      <div class="col-md-3">
+                        <div class="ioc-stat">
+                          <i class="fas fa-exclamation-triangle text-danger"></i>
+                          <div class="ioc-stat-value" id="ioc-suspicious">0</div>
+                          <div class="ioc-stat-label">Suspicious</div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <div class="accordion" id="iocAccordion">
+                      <div class="accordion-item">
+                        <h2 class="accordion-header">
+                          <button class="accordion-button" type="button" data-bs-toggle="collapse" data-bs-target="#ioc-ips-collapse">
+                            <i class="fas fa-map-marker-alt me-2"></i>IP Addresses
+                          </button>
+                        </h2>
+                        <div id="ioc-ips-collapse" class="accordion-collapse collapse show" data-bs-parent="#iocAccordion">
+                          <div class="accordion-body">
+                            <div id="ioc-ips-list" class="ioc-list"></div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="accordion-item">
+                        <h2 class="accordion-header">
+                          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ioc-domains-collapse">
+                            <i class="fas fa-globe me-2"></i>Domains & URLs
+                          </button>
+                        </h2>
+                        <div id="ioc-domains-collapse" class="accordion-collapse collapse" data-bs-parent="#iocAccordion">
+                          <div class="accordion-body">
+                            <div id="ioc-domains-list" class="ioc-list"></div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="accordion-item">
+                        <h2 class="accordion-header">
+                          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ioc-wallets-collapse">
+                            <i class="fas fa-bitcoin me-2"></i>Cryptocurrency Wallets
+                          </button>
+                        </h2>
+                        <div id="ioc-wallets-collapse" class="accordion-collapse collapse" data-bs-parent="#iocAccordion">
+                          <div class="accordion-body">
+                            <div id="ioc-wallets-list" class="ioc-list"></div>
+                          </div>
+                        </div>
+                      </div>
+                      
+                      <div class="accordion-item">
+                        <h2 class="accordion-header">
+                          <button class="accordion-button collapsed" type="button" data-bs-toggle="collapse" data-bs-target="#ioc-registry-collapse">
+                            <i class="fas fa-database me-2"></i>Registry Keys
+                          </button>
+                        </h2>
+                        <div id="ioc-registry-collapse" class="accordion-collapse collapse" data-bs-parent="#iocAccordion">
+                          <div class="accordion-body">
+                            <div id="ioc-registry-list" class="ioc-list"></div>
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Sandbox Tab -->
+                <div class="tab-pane fade" id="sandbox-tab">
+                  <div id="sandbox-content">
+                    <div class="row mb-3">
+                      <div class="col-md-4">
+                        <div class="sandbox-metric">
+                          <i class="fas fa-clock text-primary"></i>
+                          <div class="metric-value" id="sandbox-time">-</div>
+                          <div class="metric-label">Execution Time</div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="sandbox-metric">
+                          <i class="fas fa-memory text-info"></i>
+                          <div class="metric-value" id="sandbox-memory">-</div>
+                          <div class="metric-label">Memory Usage</div>
+                        </div>
+                      </div>
+                      <div class="col-md-4">
+                        <div class="sandbox-metric">
+                          <i class="fas fa-bug text-danger"></i>
+                          <div class="metric-value" id="sandbox-threats">0</div>
+                          <div class="metric-label">Threats Detected</div>
+                        </div>
+                      </div>
+                    </div>
+                    
+                    <h6 class="mb-3">Behaviors Detected:</h6>
+                    <div class="table-responsive">
+                      <table class="table table-sm table-hover">
+                        <thead>
+                          <tr>
+                            <th>Type</th>
+                            <th>Description</th>
+                            <th>Severity</th>
+                          </tr>
+                        </thead>
+                        <tbody id="sandbox-behaviors-body">
+                          <tr>
+                            <td colspan="3" class="text-center text-muted">No behaviors detected</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Network Tab -->
+                <div class="tab-pane fade" id="network-tab">
+                  <div id="network-content">
+                    <h6 class="mb-3">Network Connections:</h6>
+                    <div class="table-responsive">
+                      <table class="table table-sm table-hover">
+                        <thead>
+                          <tr>
+                            <th>Type</th>
+                            <th>Destination</th>
+                            <th>Description</th>
+                            <th>Status</th>
+                          </tr>
+                        </thead>
+                        <tbody id="network-connections-body">
+                          <tr>
+                            <td colspan="4" class="text-center text-muted">No network activity detected</td>
+                          </tr>
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Threats Tab -->
+                <div class="tab-pane fade" id="threats-tab">
+                  <div id="threats-content">
+                    <div id="threats-list">
+                      <div class="alert alert-info">
+                        <i class="fas fa-info-circle me-2"></i>
+                        No specific threats identified
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Actions -->
+      <div class="row mb-4">
+        <div class="col-12 text-center">
+          <button class="btn btn-danger btn-lg me-2" id="quarantine-file-btn">
+            <i class="fas fa-lock me-2"></i>Quarantine File
+          </button>
+          <button class="btn btn-primary btn-lg me-2" id="new-analysis-btn">
+            <i class="fas fa-plus me-2"></i>New Analysis
+          </button>
+          <button class="btn btn-outline-secondary btn-lg" id="export-json-btn">
+            <i class="fas fa-download me-2"></i>Export JSON
+          </button>
+        </div>
+      </div>
+
+    </section>
+
+  </div>
+
+  <!-- Footer -->
+  <footer class="bg-dark text-white py-4 mt-5">
+    <div class="container">
+      <div class="row">
+        <div class="col-md-6">
+          <h5><i class="fas fa-shield-virus me-2"></i>BankSecure</h5>
+          <p>Advanced Malware Analysis Platform for Banking Security</p>
+        </div>
+        <div class="col-md-3">
+          <h6>Features</h6>
+          <ul class="list-unstyled">
+            <li><i class="fas fa-check me-2"></i>VirusTotal Integration</li>
+            <li><i class="fas fa-check me-2"></i>IOC Extraction</li>
+            <li><i class="fas fa-check me-2"></i>Sandbox Analysis</li>
+            <li><i class="fas fa-check me-2"></i>Auto Quarantine</li>
+          </ul>
+        </div>
+        <div class="col-md-3">
+          <h6>Contact</h6>
+          <ul class="list-unstyled">
+            <li><i class="fas fa-envelope me-2"></i>support@banksecure.com</li>
+            <li><i class="fas fa-phone me-2"></i>(84) 0776801765</li>
+          </ul>
+        </div>
+      </div>
+      <hr>
+      <div class="text-center">
+        <p class="mb-0">&copy; 2025 BankSecure. All rights reserved.</p>
+      </div>
+    </div>
+  </footer>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@3.9.1/dist/chart.min.js"></script>
+  <script src="auth.js"></script>
+  <script src="script_new.js"></script>
+</body>
+</html>
+

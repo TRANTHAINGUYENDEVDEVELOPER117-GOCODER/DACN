@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng xuất - BankSecure</title>
+  <link rel="icon" href="data:,">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="app.css">
+  <script src="theme.js"></script>
+</head>
+<body>
+  <main class="auth"><p class="auth-foot">Đang đăng xuất...</p></main>
+  <script>
+    fetch('/api/logout', { method: 'POST' }).finally(() => {
+      localStorage.clear();
+      sessionStorage.clear();
+      location.href = '/login';
+    });
+  </script>
+</body>
+</html>

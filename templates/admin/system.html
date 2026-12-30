@@ -1,0 +1,40 @@
+{% extends 'layout.html' %}
+{% block title %}Engine và lưu trữ{% endblock %}
+{% block intro %}<p>Thành phần nào đang hoạt động, thành phần nào chưa cấu hình, và dung lượng đang dùng.</p>{% endblock %}
+{% block content %}
+    <div class="columns">
+      <section class="panel"><div class="panel-head"><h2>Engine phát hiện</h2></div><div class="table-wrap" id="engines"><p class="empty">Đang tải...</p></div></section>
+      <div>
+        <section class="panel"><div class="panel-head"><h2>Dịch vụ</h2></div><div class="table-wrap" id="services"><p class="empty">Đang tải...</p></div></section>
+        <section class="panel"><div class="panel-head"><h2>Lưu trữ</h2></div><div class="table-wrap" id="storage"><p class="empty">Đang tải...</p></div></section>
+      </div>
+    </div>
+{% endblock %}
+{% block scripts %}
+  <script nonce="{{ csp_nonce }}">
+    const state = (ok, on = 'Đang hoạt động', off = 'Chưa cấu hình') => `<span class="tag ${ok ? 'tag-ok' : ''}">${ok ? on : off}</span>`;
+    requestJson('/api/admin/system').then(({ system: s }) => {
+      const table = rows => `<table class="data"><tbody>${rows.map(r => `<tr>${r.map((c, i) => `<td${i === r.length - 1 ? ' class="num"' : ''}>${c}</td>`).join('')}</tr>`).join('')}</tbody></table>`;
+      const detector = d => {
+        const tag = d.state === 'off' ? state(false, '', 'Đang tắt')
+          : d.state === 'down' ? '<span class="tag tag-danger">Không chạy</span>'
+          : d.stale ? '<span class="tag tag-warn">Dữ liệu cũ</span>' : state(true);
+        const lines = [
+          [d.version, d.data_version].filter(Boolean).join(', '),
+          d.data_date && `Dữ liệu ngày ${d.data_date}`, d.note
+        ].filter(Boolean).map(escapeHtml).join('<br>');
+        return [`${escapeHtml(d.label)}<div class="muted">${lines}</div>`, tag];
+      };
+      $('engines').innerHTML = table(s.detectors.map(detector));
+      $('services').innerHTML = table([
+        ['VirusTotal<div class="muted">Cần API key, chỉ gửi mã băm</div>', state(s.engines.virustotal)],
+        ['Gửi email<div class="muted">Cần tài khoản SMTP</div>', state(s.engines.email)]
+      ]);
+      const NAMES = { samples: 'File chờ, tự xóa sau 24 giờ', quarantine: 'File cách ly', reports: 'Báo cáo PDF', database: 'Database' };
+      $('storage').innerHTML = table([
+        ...Object.entries(s.storage).map(([key, v]) => [`${NAMES[key]}<div class="muted">${v.files} file</div>`, formatFileSize(v.bytes)]),
+        ['Ổ đĩa còn trống', `${formatFileSize(s.disk.free)} / ${formatFileSize(s.disk.total)}`]
+      ]);
+    }).catch(error => { $('engines').innerHTML = $('services').innerHTML = $('storage').innerHTML = `<p class="empty">${escapeHtml(error.message)}</p>`; });
+  </script>
+{% endblock %}
